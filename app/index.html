@@ -10,9 +10,9 @@
     />
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/mark.svg?v=1.2.0" type="image/svg+xml" />
-    <link rel="stylesheet" href="../styles.css?v=1.2.1" />
-    <script type="module" src="../app.mjs?v=1.2.0"></script>
-    <script type="module" src="../markets.mjs?v=1.2.0"></script>
+    <link rel="stylesheet" href="../styles.css?v=1.2.2" />
+    <script type="module" src="../app.mjs?v=1.2.2"></script>
+    <script type="module" src="../markets.mjs?v=1.2.2"></script>
   </head>
   <body class="app-page">
     <a class="skip" href="#replay">Skip to the replay</a>
@@ -45,20 +45,16 @@
       >
         <div class="section-head">
           <h2 id="app-market-title">Market prices</h2>
-          <p class="market-clock" role="status">Loading prices…</p>
+          <p class="market-clock">Loading prices…</p>
         </div>
         <div class="market-grid"></div>
         <noscript><p>Enable JavaScript to view market prices.</p></noscript>
       </section>
-      <section class="workspace" id="replay" aria-labelledby="replay-title">
+      <section class="workspace" id="replay" aria-label="Loan replay workspace">
         <div class="wrap">
-          <div class="section-head">
-            <h2 id="replay-title">Run a replay</h2>
-            <p>Enter your position and compare two outcomes.</p>
-          </div>
           <div class="work-grid">
             <form class="panel controls" id="loan-form">
-              <h3>Your position</h3>
+              <h2>Your position</h2>
               <div class="field">
                 <label for="asset">Collateral asset</label
                 ><select id="asset" name="asset">
@@ -216,11 +212,14 @@
               aria-labelledby="results-title"
               aria-busy="false"
               id="results"
+              tabindex="-1"
             >
               <div class="results-head">
                 <div>
-                  <p class="subtle">Historical simulation</p>
-                  <h3 id="results-title">Replay results</h3>
+                  <h2 id="results-title">Replay results</h2>
+                  <p class="subtle" id="result-context">
+                    Historical simulation
+                  </p>
                 </div>
                 <button type="button" class="text-button" id="export" hidden>
                   Export CSV
@@ -266,9 +265,18 @@
                     stroke-width="1.6"
                   />
                 </svg>
-                <p>Run a replay to see how your loan would have held up.</p>
+                <div>
+                  <p>Enter your loan and run a replay.</p>
+                  <a href="../docs/#results">How to read the results</a>
+                </div>
               </div>
               <div id="result-content" hidden>
+                <p
+                  class="result-note"
+                  id="result-note"
+                  role="status"
+                  hidden
+                ></p>
                 <p class="verdict" id="verdict" role="status"></p>
                 <p class="policy-note" id="policy-note"></p>
                 <div class="stats" id="stats"></div>
@@ -284,6 +292,7 @@
                 /></label>
                 <p class="point" id="day-detail"></p>
                 <p class="source" id="source"></p>
+                <a class="modify-link" href="#replay">Back to inputs</a>
               </div>
             </section>
           </div>

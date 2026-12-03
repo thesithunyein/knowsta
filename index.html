@@ -10,8 +10,8 @@
     <meta name="theme-color" content="#f5f5f3" />
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/mark.svg?v=1.2.0" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=1.2.1" />
-    <script type="module" src="markets.mjs?v=1.2.0"></script>
+    <link rel="stylesheet" href="styles.css?v=1.2.2" />
+    <script type="module" src="markets.mjs?v=1.2.2"></script>
   </head>
   <body>
     <a class="skip" href="#replay">Skip to the markets</a>
@@ -26,7 +26,7 @@
           />Knowsta</a
         >
         <nav aria-label="Main navigation">
-          <a href="#replay">Markets</a><a href="#method">FAQ</a
+          <a href="#replay" aria-current="page">Markets</a><a href="app/">App</a
           ><a href="docs/">Docs</a>
         </nav>
         <a class="button small" href="app/">Open app</a>
@@ -36,7 +36,6 @@
     <main>
       <section class="hero wrap" aria-labelledby="headline">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> DeFi risk, made clear</p>
           <h1 id="headline">
             Would your loan<br />survive <em>a selloff?</em>
           </h1>
@@ -44,7 +43,10 @@
             Replay a market selloff against your loan. See what your repayment
             budget would have changed.
           </p>
-          <a class="button" href="app/">Stress-test a loan</a>
+          <div class="hero-actions">
+            <a class="button" href="app/">Stress-test a loan</a>
+            <a class="button outline" href="#replay">See markets</a>
+          </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
           <img
@@ -54,10 +56,6 @@
             height="540"
             fetchpriority="high"
           />
-        </div>
-        <div class="hero-notes" aria-label="Replay overview">
-          <span>Historical prices</span><span>Adjustable repayment cap</span
-          ><span>Read-only analysis</span>
         </div>
       </section>
 
@@ -74,7 +72,7 @@
             <p class="market-kicker">Coinbase Exchange</p>
             <h2 id="market-title">Live markets.</h2>
           </div>
-          <p class="market-clock" role="status">Loading prices…</p>
+          <p class="market-clock">Loading prices…</p>
         </div>
         <div class="market-grid"></div>
         <noscript><p>Enable JavaScript to view market prices.</p></noscript>

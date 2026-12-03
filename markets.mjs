@@ -24,6 +24,7 @@ const utcTime = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
   second: "2-digit",
   timeZone: "UTC",
+  hourCycle: "h23",
 });
 
 export function quoteFrom(ticker, stats) {
@@ -155,9 +156,10 @@ function mountMarkets(element) {
       }),
     );
     const live = finished.filter(Boolean).length;
+    element.dataset.feedState = live === MARKETS.length ? "ready" : "delayed";
     clock.textContent =
       live === MARKETS.length
-        ? `Quotes checked ${utcTime.format(attemptedAt)} UTC`
+        ? `Updated ${utcTime.format(Date.now())} UTC`
         : live > 0
           ? "Some quotes are delayed"
           : "Prices unavailable · Retrying automatically";

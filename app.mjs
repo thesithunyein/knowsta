@@ -5,6 +5,7 @@ const form = byId("loan-form");
 const run = form.querySelector("button[type=submit]");
 const status = byId("form-status");
 const results = byId("results");
+const resultNote = byId("result-note");
 const slider = byId("inspect");
 const csvButton = byId("export");
 const endDate = byId("end-date");
@@ -28,6 +29,7 @@ const assets = new Set(["ETH", "BTC", "SOL"]);
 const periods = new Set([7, 30, 90]);
 let current = null;
 let selectedMarker = null;
+const formSnapshot = () => new URLSearchParams(new FormData(form)).toString();
 
 function endpoint(asset, window) {
   const url = new URL(
@@ -151,6 +153,8 @@ function inspectDay() {
 
 function render(data) {
   byId("verdict").textContent = verdict(data);
+  byId("result-context").textContent =
+    `Historical simulation · ${data.loan.asset} · ${data.loan.days} days · ${money.format(data.loan.debt)} debt`;
   const { repayment, repaymentDate } = data.capped;
   const remaining = data.loan.cap - repayment;
   byId("policy-note").textContent =
@@ -181,12 +185,25 @@ function changeState(label, isError = false) {
   status.dataset.error = String(isError);
 }
 
+function updateResultNote(message = "") {
+  resultNote.textContent = message;
+  resultNote.hidden = !message;
+}
+
+function hasChangedInputs() {
+  return current && current.inputs !== formSnapshot();
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const inputs = formSnapshot();
+  let completed = false;
   run.disabled = true;
   run.textContent = "Fetching prices…";
   results.setAttribute("aria-busy", "true");
   changeState("Fetching completed daily prices.");
+  if (current)
+    updateResultNote("Refreshing replay. Previous results are shown below.");
 
   try {
     const loan = readForm();
@@ -199,9 +216,15 @@ form.addEventListener("submit", async (event) => {
     if (!response.ok)
       throw new Error("Couldn’t load market prices. Try again shortly.");
     const candles = parseCandles(await response.json(), window);
-    current = { loan, candles, url, ...compare(candles, loan) };
+    current = { loan, candles, url, inputs, ...compare(candles, loan) };
     render(current);
     changeState("");
+    completed = !hasChangedInputs();
+    updateResultNote(
+      completed
+        ? ""
+        : "Inputs changed during the replay. Run again to update these results.",
+    );
   } catch (error) {
     const message =
       error instanceof TypeError || error.name === "TimeoutError"
@@ -211,10 +234,21 @@ form.addEventListener("submit", async (event) => {
       current ? `${message} The previous replay is still shown.` : message,
       true,
     );
+    if (current)
+      updateResultNote("Previous replay. The latest request failed.");
   } finally {
     run.disabled = false;
     run.textContent = "Run replay";
     results.setAttribute("aria-busy", "false");
+    if (
+      completed &&
+      matchMedia("(max-width: 760px)").matches &&
+      (document.activeElement === run ||
+        document.activeElement === document.body)
+    ) {
+      results.focus({ preventScroll: true });
+      results.scrollIntoView({ block: "start" });
+    }
   }
 });
 
@@ -224,8 +258,15 @@ form.addEventListener("input", () => {
       ? "Enter a target above the repay trigger."
       : "",
   );
-  if (current && !run.disabled)
-    changeState("Inputs changed. Run again to update the results.");
+  if (current && !run.disabled) {
+    const changed = hasChangedInputs();
+    changeState(changed ? "Run again to update the results." : "");
+    updateResultNote(
+      changed
+        ? "You changed the inputs. These results are from your previous replay."
+        : "",
+    );
+  }
 });
 
 slider.addEventListener("input", inspectDay);
