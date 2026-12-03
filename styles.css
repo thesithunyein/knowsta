@@ -260,12 +260,12 @@ footer a:hover,
   margin-bottom: 1.35rem;
 }
 .section-head h2,
-.method h2 {
+.faq h2 {
   font: 400 clamp(2.35rem, 4.6vw, 4rem) / 1 var(--serif);
   letter-spacing: -0.065em;
 }
 .section-head p,
-.method > div > p {
+.faq-intro > p {
   color: var(--text);
 }
 .work-grid {
@@ -478,18 +478,65 @@ footer a:hover,
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.method {
+.faq {
   display: grid;
-  grid-template-columns: 0.85fr 1.25fr;
-  gap: 4rem;
-  padding: 4.5rem 0;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 5.25rem);
+  padding: clamp(3.1rem, 7vw, 6.5rem) 0;
 }
-.method > div > p {
-  max-width: 24rem;
-  margin-top: 0.95rem;
+.faq-intro > p {
+  max-width: 26rem;
+  margin-top: 0.85rem;
 }
-.method-list {
-  border-top: 1px solid var(--line);
+.faq-intro .docs-link {
+  margin-top: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.faq-list {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #e8e8e6;
+}
+.faq-list details {
+  background: var(--panel);
+  border: 1px solid transparent;
+  border-radius: 13px;
+  padding: 0;
+  transition: border-color 160ms ease;
+}
+.faq-list details:hover,
+.faq-list details[open] {
+  border-color: #cececb;
+}
+.faq-list summary {
+  align-items: center;
+  padding: 0.95rem 1.15rem;
+  min-height: 4.4rem;
+  font: 600 clamp(1.16rem, 1.8vw, 1.36rem) / 1.2 var(--serif);
+}
+.faq-list summary::after {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px dashed #bdbdb9;
+  border-radius: 50%;
+  font: 400 1.12rem / 1 var(--sans);
+}
+.faq-list details p {
+  margin: 0;
+  padding: 0 1.15rem 1.2rem;
+  font-size: 0.96rem;
+}
+.faq-list details a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 details {
   padding: 1rem 0;
@@ -521,25 +568,65 @@ details p {
   margin-top: 0.5rem;
   max-width: 58ch;
 }
-footer {
-  border-top: 1px solid var(--line);
-  padding: 1.25rem 0;
+.site-footer {
+  border-top: 1px dashed #cececb;
+  background: #eaeae8;
 }
-.footer-inner {
+.footer-links {
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  align-items: center;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.65fr) minmax(0, 0.65fr);
+  gap: 2rem;
+  padding: clamp(2rem, 5vw, 4rem) 0;
 }
-.footer-inner p {
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.88rem;
+.footer-intro p {
+  max-width: 27ch;
+  margin-bottom: 1rem;
+  color: var(--text);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  font-weight: 500;
 }
-.footer-inner > a:last-child {
-  justify-self: end;
+.footer-group {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.45rem;
   font-size: 0.9rem;
+}
+.footer-group h2 {
+  margin-bottom: 0.2rem;
+  font-size: 0.94rem;
   font-weight: 600;
+}
+.footer-group a,
+.footer-meta {
+  color: var(--text);
+}
+.footer-signature {
+  container-type: inline-size;
+  border-block: 1px dashed #c5c5c1;
+  text-align: center;
+}
+.footer-signature a {
+  display: inline-block;
+  padding: 0.1em 0.05em 0.06em 0;
+  font: 600 clamp(3.5rem, 25vw, 19rem) / 0.81 var(--serif);
+  font-size: clamp(3.5rem, 26cqi, 21rem);
+  letter-spacing: -0.063em;
+  text-decoration: none;
+}
+.footer-signature a:hover {
+  text-decoration: none;
+}
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 1rem 0 1.25rem;
+  font-size: 0.82rem;
+}
+.footer-meta small {
+  font-size: inherit;
 }
 @media (max-width: 1000px) {
   .wrap {
@@ -610,18 +697,16 @@ footer {
   .empty {
     min-height: 13rem;
   }
-  .method {
+  .faq {
     grid-template-columns: 1fr;
-    gap: 1.65rem;
-    padding: 3rem 0;
+    gap: 1.5rem;
   }
-  .footer-inner {
-    grid-template-columns: 1fr 1fr;
+  .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem 1rem;
   }
-  .footer-inner p {
-    grid-row: 2;
-    grid-column: 1/-1;
-    text-align: left;
+  .footer-intro {
+    grid-column: 1 / -1;
   }
 }
 
@@ -643,7 +728,7 @@ footer {
   filter: grayscale(1);
 }
 .section-head h2,
-.method h2,
+.faq h2,
 .docs-body h2 {
   font-weight: 600;
   letter-spacing: -0.04em;
@@ -964,7 +1049,7 @@ footer {
   height: 34px;
   width: 34px;
 }
-.flow + .method {
+.flow + .faq {
   border-top: 1px solid var(--line);
 }
 

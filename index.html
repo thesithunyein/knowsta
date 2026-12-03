@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#f5f5f3" />
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/mark.svg?v=1.2.0" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=1.2.0" />
+    <link rel="stylesheet" href="styles.css?v=1.2.1" />
     <script type="module" src="markets.mjs?v=1.2.0"></script>
   </head>
   <body>
@@ -26,7 +26,7 @@
           />Knowsta</a
         >
         <nav aria-label="Main navigation">
-          <a href="#replay">Markets</a><a href="#method">Method</a
+          <a href="#replay">Markets</a><a href="#method">FAQ</a
           ><a href="docs/">Docs</a>
         </nav>
         <a class="button small" href="app/">Open app</a>
@@ -140,55 +140,82 @@
         </ol>
       </section>
 
-      <section class="method wrap" id="method" aria-labelledby="method-title">
-        <div>
-          <h2 id="method-title">How it works</h2>
-          <p>
-            Knowsta models one collateral asset and a fixed USD debt. Your
-            position inputs stay in your browser.
-          </p>
+      <section class="faq wrap" id="method" aria-labelledby="faq-title">
+        <div class="faq-intro">
+          <h2 id="faq-title">Common questions.</h2>
+          <p>What the replay can tell you about your loan.</p>
+          <a class="docs-link" href="docs/">Read the replay guide</a>
         </div>
-        <div class="method-list">
-          <details open>
-            <summary>Which prices are used?</summary>
+        <div class="faq-list">
+          <details name="knowsta-faq">
+            <summary>How do I run a replay?</summary>
             <p>
-              Coinbase Exchange provides completed daily USD candles. The replay
-              uses the day’s open, low and close. Your lender’s oracle may
-              report different prices.
+              Open the <a href="app/#replay">loan replay</a> and enter your
+              collateral, USD debt, liquidation threshold and repayment cap.
+              Choose a date range to compare both outcomes.
             </p>
           </details>
-          <details>
-            <summary>When does a repayment happen?</summary>
+          <details name="knowsta-faq">
+            <summary>Which market prices are used?</summary>
             <p>
-              At or below your trigger on a daily close, the policy schedules
-              one repayment for the next open. The amount aims for your target
-              within your cap. A liquidation breach takes precedence.
+              Knowsta uses completed daily prices from Coinbase Exchange. Your
+              lender may use a different price feed.
             </p>
           </details>
-          <details>
-            <summary>What does the result leave out?</summary>
+          <details name="knowsta-faq">
+            <summary>When would a repayment happen?</summary>
             <p>
-              The replay models a single collateral asset. It excludes debt
-              interest, transaction fees, slippage and oracle delays. The output
-              is an estimate using the parameters you entered.
+              If the loan closes at or below your trigger, the replay tests one
+              repayment at the next daily open. It aims for your target health
+              factor within your spending cap.
+            </p>
+          </details>
+          <details name="knowsta-faq">
+            <summary>What does the replay leave out?</summary>
+            <p>
+              The model covers one collateral asset and fixed USD debt. It
+              excludes interest, fees, slippage and partial liquidation.
+              <a href="docs/#data">See the full model limits.</a>
+            </p>
+          </details>
+          <details name="knowsta-faq">
+            <summary>Where do my loan details go?</summary>
+            <p>
+              Your loan inputs stay in your browser. The market feed receives
+              only the asset and dates needed to look up prices.
             </p>
           </details>
         </div>
       </section>
     </main>
 
-    <footer>
-      <div class="wrap footer-inner">
-        <a class="brand" href="#top"
-          ><img
-            src="assets/mark.svg?v=1.2.0"
-            alt=""
-            width="30"
-            height="30"
-          />Knowsta</a
-        >
-        <p>Historical stress tests for DeFi loans.</p>
-        <a href="docs/">Docs</a>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-links">
+          <div class="footer-intro">
+            <p>Stress-test your DeFi loan with real market prices.</p>
+            <a class="button small" href="app/">Open app</a>
+          </div>
+          <nav class="footer-group" aria-label="Product links">
+            <h2>Product</h2>
+            <a href="#replay">Markets</a>
+            <a href="app/#replay">Loan replay</a>
+            <a href="#method">FAQ</a>
+          </nav>
+          <nav class="footer-group" aria-label="Resource links">
+            <h2>Resources</h2>
+            <a href="docs/">Replay guide</a>
+            <a href="docs/#data">Data and limits</a>
+            <a href="https://github.com/thesithunyein/knowsta">Source code</a>
+          </nav>
+        </div>
+        <div class="footer-signature">
+          <a href="#top" aria-label="Knowsta home">Knowsta</a>
+        </div>
+        <div class="footer-meta">
+          <small>© 2026 Knowsta</small
+          ><a href="docs/#data">Market data by Coinbase Exchange</a>
+        </div>
       </div>
     </footer>
   </body>
