@@ -1,4 +1,4 @@
-import { compare, DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.1.0";
+import { compare, DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.2.0";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("loan-form");
@@ -121,18 +121,18 @@ function renderChart({ candles, baseline, capped }) {
   const dot =
     repay < 0
       ? ""
-      : `<circle cx="${x(repay)}" cy="${y(capped.points[repay])}" r="5" fill="#386550" stroke="#fcfcf9" stroke-width="2"/>`;
+      : `<circle cx="${x(repay)}" cy="${y(capped.points[repay])}" r="5" fill="#242424" stroke="#fafafa" stroke-width="2"/>`;
 
   byId("chart").innerHTML =
     `<svg viewBox="0 0 ${w} 202" role="img" aria-label="Daily low health factor with and without repayment. Use Inspect a day for exact values.">
-    <path d="M${left} ${top}V${bottom}H${right}M${left} ${(top + bottom) / 2}H${right}" fill="none" stroke="#dedfd6"/>
-    <line x1="${left}" y1="${y(1)}" x2="${right}" y2="${y(1)}" stroke="#984c34" stroke-dasharray="5 5"/>
-    <text x="${left - 8}" y="${y(1) + 4}" text-anchor="end" fill="#984c34" font-size="12">1.00</text>
-    <text x="${left - 8}" y="${top + 4}" text-anchor="end" fill="#58655d" font-size="12">${h(upper)}</text>
-    <path d="${path(baseline.points)}" fill="none" stroke="#626c63" stroke-width="2" stroke-linejoin="round"/>
-    <path d="${path(capped.points)}" fill="none" stroke="#386550" stroke-width="2.5" stroke-dasharray="6 3" stroke-linejoin="round"/>
-    ${dot}<line id="day-mark" y1="${top}" y2="${bottom}" stroke="#7d8f82" stroke-opacity=".75"/>
-    ${marks.map((index, mark) => `<text x="${x(index)}" y="191" text-anchor="${["start", "middle", "end"][mark]}" fill="#58655d" font-size="12">${date.format(candles[index].time)}</text>`).join("")}
+    <path d="M${left} ${top}V${bottom}H${right}M${left} ${(top + bottom) / 2}H${right}" fill="none" stroke="#d9d9d7"/>
+    <line x1="${left}" y1="${y(1)}" x2="${right}" y2="${y(1)}" stroke="#834740" stroke-dasharray="5 5"/>
+    <text x="${left - 8}" y="${y(1) + 4}" text-anchor="end" fill="#834740" font-size="12">1.00</text>
+    <text x="${left - 8}" y="${top + 4}" text-anchor="end" fill="#5e5e5e" font-size="12">${h(upper)}</text>
+    <path d="${path(baseline.points)}" fill="none" stroke="#777" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${path(capped.points)}" fill="none" stroke="#242424" stroke-width="2.5" stroke-dasharray="6 3" stroke-linejoin="round"/>
+    ${dot}<line id="day-mark" y1="${top}" y2="${bottom}" stroke="#777" stroke-opacity=".75"/>
+    ${marks.map((index, mark) => `<text x="${x(index)}" y="191" text-anchor="${["start", "middle", "end"][mark]}" fill="#5e5e5e" font-size="12">${date.format(candles[index].time)}</text>`).join("")}
   </svg>`;
   selectedMarker = { element: byId("day-mark"), x };
 }
@@ -238,6 +238,8 @@ form.addEventListener(
   true,
 );
 endDate.max = new Date(priceWindow(1).start).toISOString().slice(0, 10);
+const requestedAsset = new URLSearchParams(location.search).get("asset");
+if (assets.has(requestedAsset)) byId("asset").value = requestedAsset;
 run.disabled = false;
 
 csvButton.addEventListener("click", () => {
@@ -279,19 +281,3 @@ csvButton.addEventListener("click", () => {
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(file), 1000);
 });
-
-const flow = byId("replay-flow");
-if (
-  "IntersectionObserver" in window &&
-  !matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      flow.classList.add("flow-active");
-      observer.disconnect();
-    },
-    { threshold: 0.3 },
-  );
-  observer.observe(flow);
-}

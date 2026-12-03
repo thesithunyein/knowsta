@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f5f3" />
+    <meta
+      name="description"
+      content="Run a historical loan stress test and compare repayment outcomes using market data."
+    />
+    <title>Loan replay — Knowsta</title>
+    <link rel="icon" href="../assets/mark.svg?v=1.2.0" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css?v=1.2.0" />
+    <script type="module" src="../app.mjs?v=1.2.0"></script>
+    <script type="module" src="../markets.mjs?v=1.2.0"></script>
+  </head>
+  <body class="app-page">
+    <a class="skip" href="#replay">Skip to the replay</a>
+    <header class="site-header" id="top">
+      <div class="wrap header-inner">
+        <a class="brand" href="../" aria-label="Knowsta home"
+          ><img
+            src="../assets/mark.svg?v=1.2.0"
+            alt=""
+            width="34"
+            height="34"
+          />Knowsta</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="../#replay">Markets</a
+          ><a href="./" aria-current="page">App</a><a href="../docs/">Docs</a>
+        </nav>
+        <a class="button small" href="../docs/">Replay guide</a>
+      </div>
+    </header>
+    <main>
+      <div class="wrap app-intro">
+        <h1>Loan stress test.</h1>
+        <p>Compare your loan with and without a capped repayment.</p>
+      </div>
+      <section
+        class="markets wrap app-markets"
+        aria-labelledby="app-market-title"
+        data-market
+      >
+        <div class="section-head">
+          <h2 id="app-market-title">Market prices</h2>
+          <p class="market-clock" role="status">Loading prices…</p>
+        </div>
+        <div class="market-grid"></div>
+        <noscript><p>Enable JavaScript to view market prices.</p></noscript>
+      </section>
+      <section class="workspace" id="replay" aria-labelledby="replay-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="replay-title">Run a replay</h2>
+            <p>Enter your position and compare two outcomes.</p>
+          </div>
+          <div class="work-grid">
+            <form class="panel controls" id="loan-form">
+              <h3>Your position</h3>
+              <div class="field">
+                <label for="asset">Collateral asset</label
+                ><select id="asset" name="asset">
+                  <option value="ETH">Ethereum (ETH)</option>
+                  <option value="BTC">Bitcoin (BTC)</option>
+                  <option value="SOL">Solana (SOL)</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="collateral">Collateral units</label
+                  ><input
+                    id="collateral"
+                    name="collateral"
+                    type="number"
+                    inputmode="decimal"
+                    min="0.00000001"
+                    max="1000000000"
+                    step="any"
+                    required
+                    placeholder="0.00"
+                  />
+                </div>
+                <div class="field">
+                  <label for="debt">Debt (USD)</label
+                  ><input
+                    id="debt"
+                    name="debt"
+                    type="number"
+                    inputmode="decimal"
+                    min="0.01"
+                    max="1000000000000"
+                    step="any"
+                    required
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="threshold">Liquidation threshold</label>
+                  <div class="suffix">
+                    <input
+                      id="threshold"
+                      name="threshold"
+                      type="number"
+                      inputmode="decimal"
+                      min="1"
+                      max="100"
+                      step="any"
+                      aria-describedby="threshold-note"
+                      required
+                      placeholder="Enter %"
+                    /><span aria-hidden="true">%</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="cap">Repayment cap (USD)</label
+                  ><input
+                    id="cap"
+                    name="cap"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="1000000000000"
+                    step="any"
+                    required
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+              <p class="field-note" id="threshold-note">
+                Use the liquidation threshold shown by your lender.
+              </p>
+              <div class="field">
+                <label for="days">Lookback</label
+                ><select id="days" name="days">
+                  <option value="7">7 days</option>
+                  <option value="30" selected>30 days</option>
+                  <option value="90">90 days</option>
+                </select>
+              </div>
+              <details class="advanced">
+                <summary>
+                  <span
+                    ><img
+                      src="../assets/icons/sliders-horizontal.svg"
+                      alt=""
+                      width="18"
+                      height="18"
+                    />
+                    Replay settings</span
+                  >
+                </summary>
+                <div class="field">
+                  <label for="end-date">End date (UTC)</label
+                  ><input
+                    id="end-date"
+                    name="end-date"
+                    type="date"
+                    min="2016-01-01"
+                    aria-describedby="end-note"
+                  />
+                  <p class="field-note" id="end-note">
+                    Leave blank to end on the latest complete day.
+                  </p>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="trigger">Repay trigger</label
+                    ><input
+                      id="trigger"
+                      name="trigger"
+                      type="number"
+                      min="1"
+                      max="5"
+                      step="0.01"
+                      value="1.15"
+                      inputmode="decimal"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="target">Target health factor</label
+                    ><input
+                      id="target"
+                      name="target"
+                      type="number"
+                      min="1"
+                      max="5"
+                      step="0.01"
+                      value="1.20"
+                      inputmode="decimal"
+                      required
+                    />
+                  </div>
+                </div>
+                <p class="field-note">
+                  The target must be higher than the trigger.
+                </p>
+              </details>
+              <button class="button run" type="submit" disabled>
+                Run replay
+              </button>
+              <noscript
+                ><p class="field-note">
+                  Enable JavaScript to run a replay in your browser.
+                </p></noscript
+              >
+              <p class="form-status" id="form-status" role="status"></p>
+            </form>
+
+            <section
+              class="panel results"
+              aria-labelledby="results-title"
+              aria-busy="false"
+              id="results"
+            >
+              <div class="results-head">
+                <div>
+                  <p class="subtle">Historical simulation</p>
+                  <h3 id="results-title">Replay results</h3>
+                </div>
+                <button type="button" class="text-button" id="export" hidden>
+                  Export CSV
+                </button>
+              </div>
+              <div class="empty" id="empty">
+                <svg
+                  viewBox="0 0 94 67"
+                  width="94"
+                  height="67"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="1"
+                    y="1"
+                    width="92"
+                    height="65"
+                    rx="9"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-opacity=".25"
+                  />
+                  <path
+                    d="M13 46H81"
+                    stroke="currentColor"
+                    stroke-dasharray="4 4"
+                    stroke-opacity=".5"
+                  />
+                  <path
+                    d="m14 27 13 7 13-5 13 17 12-9 15-13"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle
+                    cx="53"
+                    cy="46"
+                    r="4"
+                    fill="var(--panel)"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                </svg>
+                <p>Run a replay to see how your loan would have held up.</p>
+              </div>
+              <div id="result-content" hidden>
+                <p class="verdict" id="verdict" role="status"></p>
+                <p class="policy-note" id="policy-note"></p>
+                <div class="stats" id="stats"></div>
+                <div class="chart-key" aria-hidden="true">
+                  <span><i></i>No repayment</span
+                  ><span><i></i>With your cap</span
+                  ><span><i></i>Liquidation threshold</span>
+                </div>
+                <div class="chart" id="chart"></div>
+                <label class="scrubber" for="inspect"
+                  ><span>Inspect a day</span
+                  ><input id="inspect" type="range" min="0" value="0"
+                /></label>
+                <p class="point" id="day-detail"></p>
+                <p class="source" id="source"></p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap footer-inner">
+        <a class="brand" href="../"
+          ><img
+            src="../assets/mark.svg?v=1.2.0"
+            alt=""
+            width="30"
+            height="30"
+          />Knowsta</a
+        >
+        <p>Historical stress tests for DeFi loans.</p>
+        <a href="../docs/">Docs</a>
+      </div>
+    </footer>
+  </body>
+</html>

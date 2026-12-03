@@ -1,17 +1,43 @@
+@font-face {
+  font-family: Geist;
+  src: url("assets/fonts/geist.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Halant;
+  src: url("assets/fonts/halant-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Halant;
+  src: url("assets/fonts/halant-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Libre Caslon Text";
+  src: url("assets/fonts/libre-caslon-text-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
-  --paper: #f8f7f3;
-  --panel: #fcfcf9;
-  --ink: #202623;
-  --text: #4d5750;
-  --muted: #58655d;
-  --line: #dedfd6;
-  --green: #386550;
-  --dark: #263e33;
-  --risk: #984c34;
-  --serif: Georgia, "Times New Roman", serif;
-  --sans: "Aptos", "Segoe UI", system-ui, sans-serif;
-  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --paper: #f5f5f3;
+  --panel: #fafafa;
+  --ink: #161616;
+  --text: #494949;
+  --muted: #5e5e5e;
+  --line: #d9d9d7;
+  --accent: #242424;
+  --dark: #171717;
+  --risk: #834740;
+  --serif: "Halant", Georgia, "Times New Roman", serif;
+  --sans: "Geist", Arial, system-ui, sans-serif;
+  --mono: "Geist", Arial, system-ui, sans-serif;
+  --italic: "Libre Caslon Text", Georgia, serif;
 }
 *,
 *::before,
@@ -54,7 +80,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 [hidden] {
@@ -137,7 +163,7 @@ footer a:hover,
   transition: background-color 0.18s ease;
 }
 .button:hover {
-  background: var(--green);
+  background: var(--accent);
 }
 .button.small {
   min-height: 42px;
@@ -175,7 +201,7 @@ footer a:hover,
   width: 0.46rem;
   height: 0.46rem;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--accent);
 }
 .hero h1 {
   font: 400 clamp(3.55rem, 6.25vw, 6.35rem) / 0.98 var(--serif);
@@ -219,11 +245,11 @@ footer a:hover,
 .hero-notes span:not(:first-child)::before {
   content: "·";
   margin-right: 2.15rem;
-  color: #727e72;
+  color: #737373;
 }
 .workspace {
   border-block: 1px solid var(--line);
-  background: #eeefe8;
+  background: #ededeb;
   padding: 3.6rem 0 4.4rem;
 }
 .section-head {
@@ -250,7 +276,7 @@ footer a:hover,
 }
 .panel {
   min-width: 0;
-  border: 1px solid #d8dcd2;
+  border: 1px solid #dadad8;
   border-radius: 17px;
   background: var(--panel);
   padding: 1.5rem;
@@ -282,14 +308,14 @@ footer a:hover,
   width: 100%;
   min-width: 0;
   min-height: 2.65rem;
-  border: 1px solid #cdd3c9;
+  border: 1px solid #cececb;
   border-radius: 7px;
   background: #fff;
   color: var(--ink);
   padding: 0.46rem 0.65rem;
 }
 .field input::placeholder {
-  color: #68756c;
+  color: #646464;
 }
 .field input[type="number"] {
   appearance: textfield;
@@ -302,7 +328,7 @@ footer a:hover,
   appearance: none;
   padding-right: 2rem;
   background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23386b53' stroke-width='1.4'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23242424' stroke-width='1.4'/%3E%3C/svg%3E")
     right 0.68rem center/11px 7px no-repeat;
 }
 .suffix {
@@ -373,7 +399,7 @@ footer a:hover,
 .text-button {
   border: 0;
   background: none;
-  color: var(--green);
+  color: var(--accent);
   font-weight: 650;
   cursor: pointer;
   padding: 0.4rem 0;
@@ -419,10 +445,10 @@ footer a:hover,
 }
 .chart-key i {
   width: 1rem;
-  border-top: 2px solid #626c63;
+  border-top: 2px solid #777;
 }
 .chart-key span:nth-child(2) i {
-  border-color: var(--green);
+  border-color: var(--accent);
 }
 .chart-key span:nth-child(3) i {
   border-color: var(--risk);
@@ -442,7 +468,7 @@ footer a:hover,
 .scrubber input {
   flex: 1;
   min-width: 0;
-  accent-color: var(--green);
+  accent-color: var(--accent);
 }
 .point {
   min-height: 2.4rem;
@@ -485,7 +511,7 @@ summary::after {
   font-weight: 400;
   font-size: 1.25rem;
   line-height: 1.2;
-  color: var(--green);
+  color: var(--accent);
 }
 details[open] summary::after {
   content: "−";
@@ -598,6 +624,201 @@ footer {
     text-align: left;
   }
 }
+
+.brand {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.hero h1,
+.app-intro h1,
+.docs-header h1 {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.hero h1 em {
+  font-family: var(--italic);
+  letter-spacing: -0.068em;
+}
+.hero-visual img {
+  filter: grayscale(1);
+}
+.section-head h2,
+.method h2,
+.docs-body h2 {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.panel h3,
+.flow-grid li h3 {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.stats,
+.market-price,
+.market-change {
+  font-variant-numeric: tabular-nums;
+}
+.chart-key span:nth-child(2) i {
+  border-top-style: dashed;
+}
+.flow-art img {
+  object-fit: contain;
+}
+
+.markets {
+  padding: 3.35rem 0 3.75rem;
+  border-top: 1px solid var(--line);
+}
+.market-kicker {
+  color: var(--muted);
+  font-size: 0.84rem;
+  margin-bottom: 0.35rem;
+}
+.market-clock {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.market-card {
+  min-width: 0;
+  padding: 1.1rem 1.25rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.market-symbol,
+.market-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 0.65rem;
+}
+.market-symbol span:first-child {
+  font-weight: 650;
+}
+.market-symbol span:last-child,
+.market-details {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.market-price {
+  font-size: clamp(1.4rem, 2.7vw, 2.2rem);
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  margin: 0.27rem 0 0.1rem;
+}
+.market-spark {
+  min-height: 3.4rem;
+  padding-top: 0.25rem;
+}
+.market-spark svg {
+  width: 100%;
+  height: 3.4rem;
+}
+.market-link {
+  display: inline-block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.35rem 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.market-link:hover {
+  color: var(--muted);
+}
+.markets + .flow {
+  border-top: 1px solid var(--line);
+}
+.app-intro {
+  padding: 2.6rem 0 1rem;
+}
+.app-intro h1 {
+  font: 600 clamp(2.8rem, 6vw, 5.4rem) / 0.95 var(--serif);
+  letter-spacing: -0.045em;
+}
+.app-intro p {
+  color: var(--text);
+  margin-top: 0.65rem;
+}
+.app-markets {
+  padding: 0.8rem 0 1.5rem;
+  border-top: 0;
+}
+.app-markets .section-head {
+  margin-bottom: 0.65rem;
+}
+.app-markets .section-head h2 {
+  font-size: 1.75rem;
+}
+.app-markets .market-card {
+  padding-block: 0.72rem;
+}
+.app-markets .market-price {
+  font-size: 1.3rem;
+}
+.app-page .workspace {
+  padding-top: 2rem;
+}
+
+@media (max-width: 760px) {
+  .markets {
+    padding: 2.1rem 0 2.6rem;
+  }
+  .market-grid {
+    gap: 0.5rem;
+  }
+  .market-card {
+    padding: 0.75rem;
+  }
+  .market-spark,
+  .market-spark svg {
+    min-height: 2.35rem;
+    height: 2.35rem;
+  }
+  .app-markets {
+    padding: 0.5rem 0 1.2rem;
+  }
+}
+@media (max-width: 530px) {
+  .markets[data-sparklines] .market-grid {
+    grid-template-columns: 1fr;
+  }
+  .markets[data-sparklines] .market-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 0.12rem 0.8rem;
+  }
+  .markets[data-sparklines] .market-symbol,
+  .markets[data-sparklines] .market-price,
+  .markets[data-sparklines] .market-details {
+    grid-column: 1;
+  }
+  .markets[data-sparklines] .market-spark {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: center;
+  }
+  .markets[data-sparklines] .market-link {
+    grid-column: 1 / -1;
+  }
+  .markets[data-sparklines] .market-details span + span {
+    display: none;
+  }
+  .app-markets .market-price {
+    font-size: clamp(0.9rem, 4vw, 1.3rem);
+  }
+  .app-markets .market-symbol span:last-child {
+    display: none;
+  }
+  .app-markets .market-change {
+    font-size: 0.75rem;
+  }
+}
 @media (max-width: 350px) {
   .brand {
     font-size: 1.38rem;
@@ -657,7 +878,7 @@ footer {
   display: inline-block;
 }
 .docs-link {
-  color: var(--green);
+  color: var(--accent);
   font-size: 0.9rem;
   font-weight: 650;
   padding-block: 0.45rem;
@@ -687,10 +908,10 @@ footer {
   position: absolute;
   inset: 4.1rem 8% auto;
   height: 1px;
-  background: #9ba99e;
+  background: #a5a5a5;
 }
 .flow-grid::after {
-  background: var(--green);
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left center;
 }
@@ -731,12 +952,12 @@ footer {
   border-radius: 14px;
 }
 .flow-art::before {
-  background: #c9d1c2;
+  background: #cececc;
   transform: translate(-47%, -43%) rotate(-10deg);
 }
 .flow-art::after {
-  background: #ebeee4;
-  border: 1px solid #b4c0b2;
+  background: #eaeae9;
+  border: 1px solid #b8b8b7;
   transform: translate(-54%, -57%) rotate(7deg);
 }
 .flow-art img {
@@ -842,7 +1063,7 @@ footer {
   margin-top: 0.35rem;
 }
 .docs-body code {
-  background: #eaede4;
+  background: #e9e9e8;
   padding: 0.08rem 0.25rem;
   border-radius: 4px;
   font-family: var(--mono);

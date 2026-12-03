@@ -7,10 +7,10 @@
       name="description"
       content="How to run a Knowsta loan replay, tune repayment rules, and read the results."
     />
-    <meta name="theme-color" content="#f8f7f3" />
+    <meta name="theme-color" content="#f5f5f3" />
     <title>Replay guide — Knowsta</title>
-    <link rel="icon" href="../assets/mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../styles.css?v=1.1.0" />
+    <link rel="icon" href="../assets/mark.svg?v=1.2.0" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css?v=1.2.0" />
   </head>
   <body>
     <a class="skip" href="#quick-start">Skip to the guide</a>
@@ -18,17 +18,17 @@
       <div class="wrap header-inner">
         <a class="brand" href="../" aria-label="Knowsta home"
           ><img
-            src="../assets/mark.svg"
+            src="../assets/mark.svg?v=1.2.0"
             alt=""
             width="34"
             height="34"
           />Knowsta</a
         >
         <nav aria-label="Main navigation">
-          <a href="../#replay">Replay</a><a href="../#method">Method</a
+          <a href="../#replay">Markets</a><a href="../app/">App</a
           ><a href="./" aria-current="page">Docs</a>
         </nav>
-        <a class="button small" href="../#replay">Open replay</a>
+        <a class="button small" href="../app/#replay">Open replay</a>
       </div>
     </header>
     <main class="wrap">
@@ -49,8 +49,8 @@
             <h2>Quick start</h2>
             <ol>
               <li>
-                Open the <a href="../#replay">loan replay</a>. Select ETH, BTC,
-                or SOL and enter the number of units posted as collateral.
+                Open the <a href="../app/#replay">loan replay</a>. Select ETH,
+                BTC, or SOL and enter the number of units posted as collateral.
               </li>
               <li>
                 Enter your USD debt, the lender’s liquidation threshold as a
@@ -96,6 +96,12 @@
           <section id="data">
             <h2>Data and limits</h2>
             <p>
+              Market prices are Coinbase Exchange’s latest reported trades,
+              checked once a minute while the page is visible. The 24-hour
+              change uses the exchange’s 24-hour statistics. The homepage charts
+              show seven completed daily closes.
+            </p>
+            <p>
               Health factor = collateral units × USD price × liquidation
               threshold ÷ remaining USD debt. The replay uses completed daily
               candles from
@@ -131,7 +137,7 @@
       <div class="wrap footer-inner">
         <a class="brand" href="../"
           ><img
-            src="../assets/mark.svg"
+            src="../assets/mark.svg?v=1.2.0"
             alt=""
             width="30"
             height="30"

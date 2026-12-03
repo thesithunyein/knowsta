@@ -19,9 +19,11 @@ The app is a read-only stress test. Exchange prices can differ from lender oracl
 
 GitHub Pages serves the root of `main` directly. Paths are relative so the site works on a GitHub Pages project URL or a custom domain. Bump the version on changed CSS and script URLs for each release so cached assets continue to match the page markup.
 
+The home page shows current ETH/USD, BTC/USD and SOL/USD market prices with seven-day charts. `/app/` contains the loan replay and compact market bar. Quotes use Coinbase Exchange's [ticker](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-ticker) and [statistics](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-stats) and refresh about once a minute while the page is visible. Historical replay uses completed daily candles.
+
 ## Sources and design
 
-The light theme uses paper, sage and charcoal with native serif headings and original SVG art. Webflow’s [Opulence](https://webflow.com/templates/html/opulence-blog-website-template) and [Keel](https://webflow.com/templates/html/keel-website-template) informed typography and spacing. Lera Tkacheva’s [fintech dashboard](https://dribbble.com/shots/27168416-Modern-Fintech-App-Dashboard-Clean-Minimal-UI) informed chart and control hierarchy.
+The monochrome theme uses Geist, Halant, and Libre Caslon Text, self-hosted with their font licenses in `assets/fonts/`. The [Althor reference](https://templates.webflow.com/html/althor-website-template) informed the typography and supplies the linked database, cube, and lightning icons. Knowsta’s mark and relief artwork are original SVGs.
 
 The public price source is the [Coinbase Exchange candles endpoint](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles). The [Aave health factor documentation](https://aave.com/help/borrowing/liquidations) describes the underlying threshold concept.
 
