@@ -40,6 +40,7 @@ export function parseCandles(raw, { start, end }) {
 }
 
 function replay(candles, loan, cap) {
+  const { trigger = TRIGGER, target = TARGET } = loan;
   const weightedUnits = (loan.collateral * loan.threshold) / 100;
   const health = (price, debt) => (weightedUnits * price) / debt;
   let debt = loan.debt;
@@ -64,7 +65,7 @@ function replay(candles, loan, cap) {
 
     if (scheduled) {
       attempted = true;
-      const required = Math.max(0, debt - (open * weightedUnits) / TARGET);
+      const required = Math.max(0, debt - (open * weightedUnits) / target);
       repayment = Math.floor(Math.min(cap, required) * 100) / 100;
       debt -= repayment;
       if (repayment > 0) repaymentDate = time;
@@ -77,7 +78,7 @@ function replay(candles, loan, cap) {
       stopped = true;
     }
     scheduled =
-      cap > 0 && !attempted && !stopped && health(close, debt) <= TRIGGER;
+      cap > 0 && !attempted && !stopped && health(close, debt) <= trigger;
     return dailyLow;
   });
 
@@ -87,7 +88,7 @@ function replay(candles, loan, cap) {
 export function compare(candles, loan) {
   if (candles.length === 0)
     throw new Error("At least one completed candle is required.");
-  const uncapped = replay(candles, loan, 0);
+  const baseline = replay(candles, loan, 0);
   const capped = replay(candles, loan, loan.cap);
-  return { baseline: uncapped, capped };
+  return { baseline, capped };
 }

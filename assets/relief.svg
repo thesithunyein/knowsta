@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 540" fill="none">
+  <style>
+    /* Relief visible → highlight traces the contour once → risk marker settles. */
+    @media (prefers-reduced-motion: no-preference) {
+      .trace { stroke-dasharray: .16 1; stroke-dashoffset: .2; opacity: 0; animation: travel 1.8s .2s ease-out both; }
+      .ring { transform-box: fill-box; transform-origin: center; animation: settle .55s .95s ease-out both; }
+    }
+    @keyframes travel { 15%, 77% { opacity: .85; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+    @keyframes settle { 40% { transform: scale(1.22); } }
+  </style>
   <defs>
     <linearGradient id="stone" x1="163" y1="107" x2="541" y2="450" gradientUnits="userSpaceOnUse"><stop stop-color="#fdfcf8"/><stop offset=".37" stop-color="#e5e2d8"/><stop offset=".74" stop-color="#c4c6b8"/><stop offset="1" stop-color="#939d8f"/></linearGradient>
     <linearGradient id="side" x1="257" y1="178" x2="604" y2="458" gradientUnits="userSpaceOnUse"><stop stop-color="#a9b1a4"/><stop offset=".55" stop-color="#68796d"/><stop offset="1" stop-color="#465d50"/></linearGradient>
@@ -26,8 +35,9 @@
     <path d="m219 329 31-16q6-3 15 0l59 23q7 3 15-1l108-61q6-3 12-1l33 12-136 76q-7 4-14 2Z"/>
   </g>
   <path d="m162 244 65-36 33 7 59 22q9 3 17-2l99-57 62 23" stroke="#315c49" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="trace" d="m162 244 65-36 33 7 59 22q9 3 17-2l99-57 62 23" pathLength="1" stroke="#b2d2a5" stroke-width="4" stroke-linecap="round" opacity="0"/>
   <path d="M319 237v-76" stroke="#825237" stroke-width="1" stroke-dasharray="3 5"/>
-  <circle cx="319" cy="236" r="10" fill="#f3eee2" stroke="#825237" stroke-width="1.2"/>
+  <circle class="ring" cx="319" cy="236" r="10" fill="#f3eee2" stroke="#825237" stroke-width="1.2"/>
   <circle cx="319" cy="236" r="3.4" fill="#825237"/>
   <circle cx="319" cy="156" r="4" fill="#825237"/>
   <path d="M84 122h17m-8-8v17m531 277h17m-8-8v17" stroke="#9a9f93" stroke-width="1"/>

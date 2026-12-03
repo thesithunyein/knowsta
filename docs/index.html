@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="How to run a Knowsta loan replay, tune repayment rules, and read the results."
+    />
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>Replay guide — Knowsta</title>
+    <link rel="icon" href="../assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css?v=1.1.0" />
+  </head>
+  <body>
+    <a class="skip" href="#quick-start">Skip to the guide</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../" aria-label="Knowsta home"
+          ><img
+            src="../assets/mark.svg"
+            alt=""
+            width="34"
+            height="34"
+          />Knowsta</a
+        >
+        <nav aria-label="Main navigation">
+          <a href="../#replay">Replay</a><a href="../#method">Method</a
+          ><a href="./" aria-current="page">Docs</a>
+        </nav>
+        <a class="button small" href="../#replay">Open replay</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="docs-header">
+        <h1>Replay guide.</h1>
+        <p>Set your loan inputs, test a repayment rule, and read the result.</p>
+      </div>
+      <div class="docs-main">
+        <nav class="docs-nav" aria-label="On this page">
+          <a href="#quick-start">Quick start</a
+          ><a href="#rules">Repayment rules</a
+          ><a href="#results">Read the results</a
+          ><a href="#data">Data and limits</a
+          ><a href="#privacy">Privacy and export</a>
+        </nav>
+        <div class="docs-body">
+          <section id="quick-start">
+            <h2>Quick start</h2>
+            <ol>
+              <li>
+                Open the <a href="../#replay">loan replay</a>. Select ETH, BTC,
+                or SOL and enter the number of units posted as collateral.
+              </li>
+              <li>
+                Enter your USD debt, the lender’s liquidation threshold as a
+                percentage, and the most you would spend on one repayment.
+              </li>
+              <li>
+                Choose 7, 30, or 90 complete days. To replay an earlier selloff,
+                set the end date in <strong>Replay settings</strong>. The
+                selected date is included in the window.
+              </li>
+            </ol>
+          </section>
+          <section id="rules">
+            <h2>Repayment rules</h2>
+            <p>
+              The <strong>trigger</strong> is the health factor at which a daily
+              close schedules one repayment. The <strong>target</strong> is the
+              health factor the repayment aims to reach at the next open, within
+              your cap. The defaults are 1.15 and 1.20. The target must be
+              higher than the trigger.
+            </p>
+            <p>
+              A position that falls below 1.00 before a repayment can happen is
+              treated as liquidated. A cap of zero lets you compare against
+              taking no action.
+            </p>
+          </section>
+          <section id="results">
+            <h2>Read the results</h2>
+            <p>
+              The chart shows daily low health factors for both paths. The
+              dashed threshold marks 1.00. A line ends once its position
+              breaches that threshold. The chart slider shows the exact values
+              for each day.
+            </p>
+            <p>
+              The policy makes one repayment. A replay can still breach the
+              threshold later even with some of the cap unused. A higher target
+              can model a larger first repayment, while a higher trigger can act
+              earlier.
+            </p>
+          </section>
+          <section id="data">
+            <h2>Data and limits</h2>
+            <p>
+              Health factor = collateral units × USD price × liquidation
+              threshold ÷ remaining USD debt. The replay uses completed daily
+              candles from
+              <a
+                href="https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles"
+                >Coinbase Exchange</a
+              >. The current UTC day is excluded.
+            </p>
+            <p>
+              Knowsta models one collateral asset, fixed USD debt and a fixed
+              liquidation threshold. The estimate excludes interest, fees,
+              slippage, price-oracle differences and partial liquidation. If
+              price history has a gap, try a shorter window or a later end date.
+            </p>
+          </section>
+          <section id="privacy">
+            <h2>Privacy and export</h2>
+            <p>
+              Loan inputs and results stay in your browser. Price requests send
+              the selected asset and date range to Coinbase Exchange. The tool
+              is read-only.
+            </p>
+            <p>
+              <strong>Export CSV</strong> saves the position inputs, trigger,
+              target, daily prices, health factors, and modeled repayment and
+              breach events.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap footer-inner">
+        <a class="brand" href="../"
+          ><img
+            src="../assets/mark.svg"
+            alt=""
+            width="30"
+            height="30"
+          />Knowsta</a
+        >
+        <p>Historical stress tests for DeFi loans.</p>
+        <a href="https://github.com/thesithunyein/knowsta">Source</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-import { compare, parseCandles, priceWindow, TARGET } from "./replay.mjs?v=1.0.1";
+import { compare, DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.1.0";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("loan-form");
@@ -7,6 +7,9 @@ const status = byId("form-status");
 const results = byId("results");
 const slider = byId("inspect");
 const csvButton = byId("export");
+const endDate = byId("end-date");
+const trigger = byId("trigger");
+const target = byId("target");
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -40,8 +43,19 @@ function endpoint(asset, window) {
 
 function readForm() {
   const fields = new FormData(form);
-  const loan = { asset: fields.get("asset"), days: Number(fields.get("days")) };
-  for (const key of ["collateral", "debt", "threshold", "cap"])
+  const loan = {
+    asset: fields.get("asset"),
+    days: Number(fields.get("days")),
+    endDate: fields.get("end-date"),
+  };
+  for (const key of [
+    "collateral",
+    "debt",
+    "threshold",
+    "cap",
+    "trigger",
+    "target",
+  ])
     loan[key] = Number(fields.get(key));
   if (
     !assets.has(loan.asset) ||
@@ -56,9 +70,9 @@ function readForm() {
 function verdict({ baseline, capped }) {
   const a = baseline.liquidationDate;
   const b = capped.liquidationDate;
-  if (!a)
+  if (a === null)
     return "Your position stayed above the liquidation threshold without a repayment.";
-  if (!b)
+  if (b === null)
     return "Your cap would have kept this position above the liquidation threshold.";
   if (a < b) return "Your cap would have delayed a liquidation breach.";
   if (!capped.repayment)
@@ -139,9 +153,10 @@ function render(data) {
   byId("verdict").textContent = verdict(data);
   const { repayment, repaymentDate } = data.capped;
   const remaining = data.loan.cap - repayment;
-  byId("policy-note").textContent = repayment > 0
-    ? `One repayment on ${date.format(repaymentDate)}. ${money.format(remaining)} of your cap went unused. The policy targets a ${h(TARGET)} health factor.`
-    : `No repayment occurred. Cap entered: ${money.format(data.loan.cap)}.`;
+  byId("policy-note").textContent =
+    repayment > 0
+      ? `One repayment on ${date.format(repaymentDate)}. ${money.format(remaining)} of the cap went unused. Target: ${h(data.loan.target)}.`
+      : `No repayment occurred. Trigger: ${h(data.loan.trigger)}. Cap: ${money.format(data.loan.cap)}.`;
   renderStats(data);
   renderChart(data);
   slider.max = data.candles.length - 1;
@@ -153,7 +168,7 @@ function render(data) {
   link.href = data.url.href;
   link.textContent = "Coinbase Exchange";
   byId("source").replaceChildren(
-    `${data.loan.asset}/USD · Daily candles in UTC · Source: `,
+    `${data.loan.asset}/USD · ${dateLong.format(data.candles[0].time)} – ${dateLong.format(data.candles.at(-1).time)} UTC · `,
     link,
   );
   byId("empty").hidden = true;
@@ -175,7 +190,10 @@ form.addEventListener("submit", async (event) => {
 
   try {
     const loan = readForm();
-    const window = priceWindow(loan.days);
+    const end = loan.endDate
+      ? Date.parse(`${loan.endDate}T00:00:00Z`) + DAY
+      : Date.now();
+    const window = priceWindow(loan.days, end);
     const url = endpoint(loan.asset, window);
     const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
     if (!response.ok)
@@ -201,18 +219,32 @@ form.addEventListener("submit", async (event) => {
 });
 
 form.addEventListener("input", () => {
+  target.setCustomValidity(
+    target.valueAsNumber <= trigger.valueAsNumber
+      ? "Enter a target above the repay trigger."
+      : "",
+  );
   if (current && !run.disabled)
     changeState("Inputs changed. Run again to update the results.");
 });
 
 slider.addEventListener("input", inspectDay);
+form.addEventListener(
+  "invalid",
+  ({ target: field }) => {
+    const advanced = field.closest(".advanced");
+    if (advanced) advanced.open = true;
+  },
+  true,
+);
+endDate.max = new Date(priceWindow(1).start).toISOString().slice(0, 10);
 run.disabled = false;
 
 csvButton.addEventListener("click", () => {
   if (!current) return;
   const { loan, candles, baseline, capped } = current;
   const lines = [
-    "date_utc,asset,collateral_units,debt_usd,threshold_percent,cap_usd,open_usd,low_usd,close_usd,baseline_health,capped_health,repayment_usd,baseline_breach,capped_breach",
+    "date_utc,asset,collateral_units,debt_usd,threshold_percent,cap_usd,open_usd,low_usd,close_usd,baseline_health,capped_health,repayment_usd,baseline_breach,capped_breach,repay_trigger,target_health",
   ];
   candles.forEach(({ time, open, low, close }, index) =>
     lines.push(
@@ -231,6 +263,8 @@ csvButton.addEventListener("click", () => {
         time === capped.repaymentDate ? capped.repayment : 0,
         time === baseline.liquidationDate,
         time === capped.liquidationDate,
+        loan.trigger,
+        loan.target,
       ].join(","),
     ),
   );
@@ -245,3 +279,19 @@ csvButton.addEventListener("click", () => {
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(file), 1000);
 });
+
+const flow = byId("replay-flow");
+if (
+  "IntersectionObserver" in window &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      flow.classList.add("flow-active");
+      observer.disconnect();
+    },
+    { threshold: 0.3 },
+  );
+  observer.observe(flow);
+}

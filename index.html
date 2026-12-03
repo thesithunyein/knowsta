@@ -10,8 +10,8 @@
     <meta name="theme-color" content="#f8f7f3" />
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=1.0.1" />
-    <script type="module" src="app.mjs?v=1.0.1"></script>
+    <link rel="stylesheet" href="styles.css?v=1.1.0" />
+    <script type="module" src="app.mjs?v=1.1.0"></script>
   </head>
   <body>
     <a class="skip" href="#replay">Skip to the replay</a>
@@ -21,7 +21,8 @@
           ><img src="assets/mark.svg" alt="" width="34" height="34" />Knowsta</a
         >
         <nav aria-label="Main navigation">
-          <a href="#replay">Replay</a><a href="#method">Method</a>
+          <a href="#replay">Replay</a><a href="#method">Method</a
+          ><a href="docs/">Docs</a>
         </nav>
         <a class="button small" href="#replay">Stress-test a loan</a>
       </div>
@@ -42,7 +43,7 @@
         </div>
         <div class="hero-visual" aria-hidden="true">
           <img
-            src="assets/relief.svg"
+            src="assets/relief.svg?v=1.1.0"
             alt=""
             width="700"
             height="540"
@@ -141,13 +142,78 @@
               <div class="field">
                 <label for="days">Lookback</label
                 ><select id="days" name="days">
-                  <option value="7">Last 7 complete days</option>
-                  <option value="30" selected>Last 30 complete days</option>
-                  <option value="90">Last 90 complete days</option>
+                  <option value="7">7 days</option>
+                  <option value="30" selected>30 days</option>
+                  <option value="90">90 days</option>
                 </select>
               </div>
-            <button class="button run" type="submit" disabled>Run replay</button>
-            <noscript><p class="field-note">Enable JavaScript to run a replay in your browser.</p></noscript>
+              <details class="advanced">
+                <summary>
+                  <span
+                    ><img
+                      src="assets/icons/sliders-horizontal.svg"
+                      alt=""
+                      width="18"
+                      height="18"
+                    />
+                    Replay settings</span
+                  >
+                </summary>
+                <div class="field">
+                  <label for="end-date">End date (UTC)</label
+                  ><input
+                    id="end-date"
+                    name="end-date"
+                    type="date"
+                    min="2016-01-01"
+                    aria-describedby="end-note"
+                  />
+                  <p class="field-note" id="end-note">
+                    Leave blank to end on the latest complete day.
+                  </p>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="trigger">Repay trigger</label
+                    ><input
+                      id="trigger"
+                      name="trigger"
+                      type="number"
+                      min="1"
+                      max="5"
+                      step="0.01"
+                      value="1.15"
+                      inputmode="decimal"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="target">Target health factor</label
+                    ><input
+                      id="target"
+                      name="target"
+                      type="number"
+                      min="1"
+                      max="5"
+                      step="0.01"
+                      value="1.20"
+                      inputmode="decimal"
+                      required
+                    />
+                  </div>
+                </div>
+                <p class="field-note">
+                  The target must be higher than the trigger.
+                </p>
+              </details>
+              <button class="button run" type="submit" disabled>
+                Run replay
+              </button>
+              <noscript
+                ><p class="field-note">
+                  Enable JavaScript to run a replay in your browser.
+                </p></noscript
+              >
               <p class="form-status" id="form-status" role="status"></p>
             </form>
 
@@ -230,6 +296,67 @@
         </div>
       </section>
 
+      <section class="flow wrap" aria-labelledby="flow-title">
+        <div class="section-head">
+          <h2 id="flow-title">From prices to a decision.</h2>
+          <a class="docs-link" href="docs/"
+            ><img
+              src="assets/icons/book-open.svg"
+              alt=""
+              width="18"
+              height="18"
+            />
+            Replay guide</a
+          >
+        </div>
+        <ol class="flow-grid" id="replay-flow">
+          <li>
+            <span class="flow-art"
+              ><img
+                src="assets/icons/chart-no-axes-combined.svg"
+                alt=""
+                width="34"
+                height="34"
+            /></span>
+            <h3>Load prices</h3>
+            <p>Use complete daily candles.</p>
+          </li>
+          <li>
+            <span class="flow-art"
+              ><img
+                src="assets/icons/sliders-horizontal.svg"
+                alt=""
+                width="34"
+                height="34"
+            /></span>
+            <h3>Set your rules</h3>
+            <p>Choose a trigger, target and cap.</p>
+          </li>
+          <li>
+            <span class="flow-art"
+              ><img
+                src="assets/icons/shield-check.svg"
+                alt=""
+                width="34"
+                height="34"
+            /></span>
+            <h3>Compare outcomes</h3>
+            <p>See which path crosses the threshold.</p>
+          </li>
+          <li>
+            <span class="flow-art"
+              ><img
+                src="assets/icons/file-chart-column-increasing.svg"
+                alt=""
+                width="34"
+                height="34"
+            /></span>
+            <h3>Export the record</h3>
+            <p>Save the inputs and daily results.</p>
+          </li>
+        </ol>
+      </section>
+
       <section class="method wrap" id="method" aria-labelledby="method-title">
         <div>
           <h2 id="method-title">How it works</h2>
@@ -250,10 +377,9 @@
           <details>
             <summary>When does a repayment happen?</summary>
             <p>
-              If a day closes at or below a 1.15 health factor, the policy
-              schedules one repayment for the next day’s open. It aims for 1.20
-              and stays within your cap. A position that breaches the threshold
-              first is treated as liquidated.
+              At or below your trigger on a daily close, the policy schedules
+              one repayment for the next open. The amount aims for your target
+              within your cap. A liquidation breach takes precedence.
             </p>
           </details>
           <details>
@@ -274,7 +400,7 @@
           ><img src="assets/mark.svg" alt="" width="30" height="30" />Knowsta</a
         >
         <p>Historical stress tests for DeFi loans.</p>
-        <a href="#method">Method</a>
+        <a href="docs/">Docs</a>
       </div>
     </footer>
   </body>

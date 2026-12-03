@@ -42,6 +42,18 @@ test("the repayment day's low includes the opening health before a repayment", (
   assert.equal(compare(candles, loan).capped.points[1], 1.08);
 });
 
+test("a custom trigger can start a repayment earlier and a higher target can raise its size within the cap", () => {
+  const candles = [candle(1, 160, 148, 150), candle(2, 145, 135, 140)];
+  assert.equal(compare(candles, loan).capped.repayment, 0);
+  const advanced = compare(candles, {
+    ...loan,
+    trigger: 1.21,
+    target: 1.4,
+  }).capped;
+  assert.equal(advanced.repayment, 15);
+  assert.equal(advanced.repaymentDate, 2 * DAY);
+});
+
 test("daily windows exclude the unfinished candle and reject missing days", () => {
   const range = priceWindow(2, 4 * DAY + 1000);
   assert.deepEqual(range, { start: 2 * DAY, end: 4 * DAY });
