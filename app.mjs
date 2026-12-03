@@ -1,4 +1,4 @@
-import { compare, parseCandles, priceWindow, TARGET } from "./replay.mjs";
+import { compare, parseCandles, priceWindow, TARGET } from "./replay.mjs?v=1.0.1";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("loan-form");

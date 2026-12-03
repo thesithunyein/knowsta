@@ -17,7 +17,7 @@ The app is a read-only stress test. Exchange prices can differ from lender oracl
 
 ## Deployment
 
-GitHub Pages serves the root of `main` directly. Paths are relative so the site works on a GitHub Pages project URL or a custom domain.
+GitHub Pages serves the root of `main` directly. Paths are relative so the site works on a GitHub Pages project URL or a custom domain. Bump the version on changed CSS and script URLs for each release so cached assets continue to match the page markup.
 
 ## Sources and design
 
