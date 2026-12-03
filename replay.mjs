@@ -53,12 +53,13 @@ function replay(candles, loan, cap) {
 
   const points = candles.map(({ time, low, open, close }) => {
     if (stopped) return null;
+    const openingHealth = health(open, debt);
 
-    if (health(open, debt) < 1) {
+    if (openingHealth < 1) {
       liquidationDate = time;
-      minimum = Math.min(minimum, health(open, debt));
+      minimum = Math.min(minimum, openingHealth);
       stopped = true;
-      return health(open, debt);
+      return openingHealth;
     }
 
     if (scheduled) {
@@ -69,7 +70,7 @@ function replay(candles, loan, cap) {
       if (repayment > 0) repaymentDate = time;
     }
 
-    const dailyLow = health(low, debt);
+    const dailyLow = Math.min(openingHealth, health(low, debt));
     minimum = Math.min(minimum, dailyLow);
     if (dailyLow < 1) {
       liquidationDate = time;

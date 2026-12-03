@@ -1,4 +1,4 @@
-import { compare, parseCandles, priceWindow } from "./replay.mjs";
+import { compare, parseCandles, priceWindow, TARGET } from "./replay.mjs";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("loan-form");
@@ -137,6 +137,11 @@ function inspectDay() {
 
 function render(data) {
   byId("verdict").textContent = verdict(data);
+  const { repayment, repaymentDate } = data.capped;
+  const remaining = data.loan.cap - repayment;
+  byId("policy-note").textContent = repayment > 0
+    ? `One repayment on ${date.format(repaymentDate)}. ${money.format(remaining)} of your cap went unused. The policy targets a ${h(TARGET)} health factor.`
+    : `No repayment occurred. Cap entered: ${money.format(data.loan.cap)}.`;
   renderStats(data);
   renderChart(data);
   slider.max = data.candles.length - 1;

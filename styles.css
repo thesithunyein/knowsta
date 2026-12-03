@@ -382,7 +382,12 @@ footer a:hover,
 }
 .verdict {
   font-weight: 650;
-  margin: 0.9rem 0;
+  margin: 0.9rem 0 0.25rem;
+}
+.policy-note {
+  margin-bottom: 0.7rem;
+  color: var(--muted);
+  font-size: 0.86rem;
 }
 .stats {
   display: grid;

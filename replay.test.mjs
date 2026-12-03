@@ -37,6 +37,11 @@ test("a gap below liquidation at the open takes precedence over a scheduled repa
   assert.equal(capped.repayment, 0);
 });
 
+test("the repayment day's low includes the opening health before a repayment", () => {
+  const candles = [candle(1, 150, 138, 140), candle(2, 135, 135, 145)];
+  assert.equal(compare(candles, loan).capped.points[1], 1.08);
+});
+
 test("daily windows exclude the unfinished candle and reject missing days", () => {
   const range = priceWindow(2, 4 * DAY + 1000);
   assert.deepEqual(range, { start: 2 * DAY, end: 4 * DAY });
