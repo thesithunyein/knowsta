@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 540" fill="none">
+  <defs>
+    <linearGradient id="stone" x1="163" y1="107" x2="541" y2="450" gradientUnits="userSpaceOnUse"><stop stop-color="#fdfcf8"/><stop offset=".37" stop-color="#e5e2d8"/><stop offset=".74" stop-color="#c4c6b8"/><stop offset="1" stop-color="#939d8f"/></linearGradient>
+    <linearGradient id="side" x1="257" y1="178" x2="604" y2="458" gradientUnits="userSpaceOnUse"><stop stop-color="#a9b1a4"/><stop offset=".55" stop-color="#68796d"/><stop offset="1" stop-color="#465d50"/></linearGradient>
+    <linearGradient id="edge" x1="121" y1="83" x2="609" y2="478" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#bcc6b6"/></linearGradient>
+    <filter id="shadow" x="-35%" y="-90%" width="170%" height="280%"><feGaussianBlur stdDeviation="21"/></filter>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#a7a99e" opacity=".45"/></pattern>
+    <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="soft"><ellipse cx="350" cy="267" rx="342" ry="273" fill="url(#fade)"/></mask>
+    <path id="slice" d="M90 314 226 236Q243 226 256 231l59 26q14 6 27-2l96-56q12-7 24-2l143 53q15 6 1 14l-236 133q-15 9-32 3L91 327q-15-5-1-13Z"/>
+  </defs>
+  <rect x="13" y="11" width="674" height="519" fill="url(#grid)" mask="url(#soft)"/>
+  <g opacity=".58" stroke="#aeb3a4" stroke-width=".8">
+    <ellipse cx="348" cy="263" rx="280" ry="138" transform="rotate(-19 348 263)"/><ellipse cx="348" cy="263" rx="249" ry="111" transform="rotate(-19 348 263)"/><ellipse cx="348" cy="263" rx="210" ry="88" transform="rotate(-19 348 263)"/>
+    <path d="M102 382 593 99M170 449 660 166M67 185l531 206M119 133l535 200" stroke-dasharray="2 6"/>
+  </g>
+  <ellipse cx="350" cy="424" rx="215" ry="37" transform="rotate(-8 350 424)" fill="#566257" opacity=".30" filter="url(#shadow)"/>
+  <g stroke="url(#edge)" stroke-width="1.15" fill="url(#side)">
+    <use href="#slice" transform="translate(7 60)"/><use href="#slice" transform="translate(6 52)"/><use href="#slice" transform="translate(5 44)"/><use href="#slice" transform="translate(4 36)"/><use href="#slice" transform="translate(3 28)"/><use href="#slice" transform="translate(2 20)"/><use href="#slice" transform="translate(1 12)"/><use href="#slice" transform="translate(0 4)"/><use href="#slice" transform="translate(-1 -4)"/><use href="#slice" transform="translate(-2 -12)"/>
+    <use href="#slice" transform="translate(-3 -20)"/><use href="#slice" transform="translate(-4 -28)"/><use href="#slice" transform="translate(-5 -36)"/><use href="#slice" transform="translate(-6 -44)"/><use href="#slice" transform="translate(-7 -52)"/><use href="#slice" transform="translate(-8 -60)" fill="url(#stone)"/>
+  </g>
+  <g transform="translate(-8 -60)" stroke="#718474" stroke-opacity=".47" stroke-width="1">
+    <path d="M110 321l132-73q10-6 21-1l57 25q9 4 19-1l105-62q7-4 16-1l126 49-221 126q-11 6-24 2Z"/>
+    <path d="m143 324 104-57q7-4 16-1l54 23q12 5 24-1l102-60q7-4 14-1l100 39-194 111q-10 5-21 2Z"/>
+    <path d="m180 327 69-36q7-4 15 0l57 21q10 4 19-1l104-59q7-4 14-1l66 24-166 93q-7 4-18 2Z"/>
+    <path d="m219 329 31-16q6-3 15 0l59 23q7 3 15-1l108-61q6-3 12-1l33 12-136 76q-7 4-14 2Z"/>
+  </g>
+  <path d="m162 244 65-36 33 7 59 22q9 3 17-2l99-57 62 23" stroke="#315c49" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M319 237v-76" stroke="#825237" stroke-width="1" stroke-dasharray="3 5"/>
+  <circle cx="319" cy="236" r="10" fill="#f3eee2" stroke="#825237" stroke-width="1.2"/>
+  <circle cx="319" cy="236" r="3.4" fill="#825237"/>
+  <circle cx="319" cy="156" r="4" fill="#825237"/>
+  <path d="M84 122h17m-8-8v17m531 277h17m-8-8v17" stroke="#9a9f93" stroke-width="1"/>
+</svg>
