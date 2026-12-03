@@ -6,6 +6,7 @@ const run = form.querySelector("button[type=submit]");
 const status = byId("form-status");
 const results = byId("results");
 const resultNote = byId("result-note");
+const chart = byId("chart");
 const slider = byId("inspect");
 const csvButton = byId("export");
 const endDate = byId("end-date");
@@ -29,6 +30,7 @@ const assets = new Set(["ETH", "BTC", "SOL"]);
 const periods = new Set([7, 30, 90]);
 let current = null;
 let selectedMarker = null;
+let chartWidth = 0;
 const formSnapshot = () => new URLSearchParams(new FormData(form)).toString();
 
 function endpoint(asset, window) {
@@ -97,10 +99,11 @@ function renderStats(data) {
 }
 
 function renderChart({ candles, baseline, capped }) {
-  const w = 680;
+  chartWidth = chart.clientWidth;
+  const width = Math.max(200, chartWidth);
   const top = 16;
   const left = 44;
-  const right = 658;
+  const right = width - 15;
   const bottom = 168;
   const values = [...baseline.points, ...capped.points].filter(Number.isFinite);
   const upper = Math.max(1.1, ...values) * 1.025;
@@ -125,8 +128,8 @@ function renderChart({ candles, baseline, capped }) {
       ? ""
       : `<circle cx="${x(repay)}" cy="${y(capped.points[repay])}" r="5" fill="#242424" stroke="#fafafa" stroke-width="2"/>`;
 
-  byId("chart").innerHTML =
-    `<svg viewBox="0 0 ${w} 202" role="img" aria-label="Daily low health factor with and without repayment. Use Inspect a day for exact values.">
+  chart.innerHTML =
+    `<svg viewBox="0 0 ${width} 202" role="img" aria-label="Daily low health factor with and without repayment. Use Inspect a day for exact values.">
     <path d="M${left} ${top}V${bottom}H${right}M${left} ${(top + bottom) / 2}H${right}" fill="none" stroke="#d9d9d7"/>
     <line x1="${left}" y1="${y(1)}" x2="${right}" y2="${y(1)}" stroke="#834740" stroke-dasharray="5 5"/>
     <text x="${left - 8}" y="${y(1) + 4}" text-anchor="end" fill="#834740" font-size="12">1.00</text>
@@ -162,6 +165,8 @@ function render(data) {
       ? `One repayment on ${date.format(repaymentDate)}. ${money.format(remaining)} of the cap went unused. Target: ${h(data.loan.target)}.`
       : `No repayment occurred. Trigger: ${h(data.loan.trigger)}. Cap: ${money.format(data.loan.cap)}.`;
   renderStats(data);
+  byId("empty").hidden = true;
+  byId("result-content").hidden = false;
   renderChart(data);
   slider.max = data.candles.length - 1;
   const event = data.capped.repaymentDate ?? data.baseline.liquidationDate;
@@ -175,8 +180,6 @@ function render(data) {
     `${data.loan.asset}/USD · ${dateLong.format(data.candles[0].time)} – ${dateLong.format(data.candles.at(-1).time)} UTC · `,
     link,
   );
-  byId("empty").hidden = true;
-  byId("result-content").hidden = false;
   csvButton.hidden = false;
 }
 
@@ -270,6 +273,14 @@ form.addEventListener("input", () => {
 });
 
 slider.addEventListener("input", inspectDay);
+if ("ResizeObserver" in window) {
+  new ResizeObserver(() => {
+    if (current && chart.clientWidth > 0 && chart.clientWidth !== chartWidth) {
+      renderChart(current);
+      inspectDay();
+    }
+  }).observe(chart);
+}
 form.addEventListener(
   "invalid",
   ({ target: field }) => {
