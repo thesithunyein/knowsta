@@ -23,7 +23,7 @@ The home page shows current ETH/USD, BTC/USD and SOL/USD market prices with seve
 
 ## Sources and design
 
-The monochrome theme uses Geist, Halant, and Libre Caslon Text, self-hosted with their font licenses in `assets/fonts/`. The [Althor reference](https://templates.webflow.com/html/althor-website-template) informed the typography and supplies the linked database, cube, and lightning icons. Knowsta’s mark and relief artwork are original SVGs.
+The monochrome theme uses Geist, Halant, and Libre Caslon Text, self-hosted with their font licenses in `assets/fonts/`. The [Althor reference](https://templates.webflow.com/html/althor-website-template) informed the typography and supplies the linked cloud, database, cube, and lightning icons. Knowsta’s mark and relief artwork are original SVGs.
 
 The public price source is the [Coinbase Exchange candles endpoint](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles). The [Aave health factor documentation](https://aave.com/help/borrowing/liquidations) describes the underlying threshold concept.
 
