@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#f5f5f3" />
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/mark.svg?v=1.2.0" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=1.2.4" />
+    <link rel="stylesheet" href="styles.css?v=1.2.5" />
     <script type="module" src="markets.mjs?v=1.2.2"></script>
   </head>
   <body>
@@ -36,16 +36,14 @@
     <main>
       <section class="hero wrap" aria-labelledby="headline">
         <div class="hero-copy">
-          <h1 id="headline">
-            Would your loan<br />survive <em>a selloff?</em>
-          </h1>
+          <h1 id="headline">Test your loan<br />against <em>a selloff.</em></h1>
           <p>
-            Replay a market selloff against your loan. See what your repayment
-            budget would have changed.
+            Enter your loan and replay past prices. See when it would have hit
+            liquidation and whether a repayment would have helped.
           </p>
           <div class="hero-actions">
             <a class="button" href="app/">Stress-test a loan</a>
-            <a class="button outline" href="#replay">See markets</a>
+            <a class="button outline" href="#how-it-works">How it works</a>
           </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
@@ -86,9 +84,9 @@
         <div class="market-grid"></div>
         <noscript><p>Enable JavaScript to view market prices.</p></noscript>
       </section>
-      <section class="flow wrap" aria-labelledby="flow-title">
+      <section class="flow wrap" id="how-it-works" aria-labelledby="flow-title">
         <div class="section-head">
-          <h2 id="flow-title">From prices to a decision.</h2>
+          <h2 id="flow-title">How it works</h2>
           <a class="docs-link" href="docs/"
             ><img
               src="assets/icons/book-open.svg"
@@ -109,8 +107,11 @@
                 width="34"
                 height="34"
             /></span>
-            <h3>Load prices</h3>
-            <p>Use complete daily candles.</p>
+            <h3>Enter your loan</h3>
+            <p>
+              Use the collateral, debt and liquidation threshold from your
+              lender.
+            </p>
           </li>
           <li>
             <span class="flow-art"
@@ -121,8 +122,8 @@
                 width="34"
                 height="34"
             /></span>
-            <h3>Set your rules</h3>
-            <p>Choose a trigger, target and cap.</p>
+            <h3>Pick the dates</h3>
+            <p>Choose 7, 30 or 90 days of Coinbase prices.</p>
           </li>
           <li>
             <span class="flow-art"
@@ -133,8 +134,8 @@
                 width="34"
                 height="34"
             /></span>
-            <h3>Compare outcomes</h3>
-            <p>See which path crosses the threshold.</p>
+            <h3>Try two repayment plans</h3>
+            <p>Compare the same selloff with two budgets or triggers.</p>
           </li>
           <li>
             <span class="flow-art"
@@ -144,8 +145,8 @@
                 width="34"
                 height="34"
             /></span>
-            <h3>Export the record</h3>
-            <p>Save the inputs and daily results.</p>
+            <h3>Check where they fail</h3>
+            <p>See when each plan would have repaid or hit liquidation.</p>
           </li>
         </ol>
       </section>

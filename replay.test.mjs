@@ -54,6 +54,22 @@ test("a custom trigger can start a repayment earlier and a higher target can rai
   assert.equal(advanced.repaymentDate, 2 * DAY);
 });
 
+test("compares an independent second plan on the same loan and candles", () => {
+  const candles = [candle(1, 150, 138, 140), candle(2, 135, 120, 126)];
+  const firstPlan = { ...loan, cap: 1 };
+  const twoPlans = compare(candles, firstPlan, {
+    cap: 15,
+    trigger: 1.15,
+    target: 1.2,
+  });
+
+  assert.equal(twoPlans.capped.liquidationDate, 2 * DAY);
+  assert.equal(twoPlans.alternative.repayment, 10);
+  assert.equal(twoPlans.alternative.liquidationDate, null);
+  assert.deepEqual(twoPlans.baseline, compare(candles, firstPlan).baseline);
+  assert.equal(compare(candles, firstPlan).alternative, null);
+});
+
 test("daily windows exclude the unfinished candle and reject missing days", () => {
   const range = priceWindow(2, 4 * DAY + 1000);
   assert.deepEqual(range, { start: 2 * DAY, end: 4 * DAY });

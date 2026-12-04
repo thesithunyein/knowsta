@@ -85,10 +85,13 @@ function replay(candles, loan, cap) {
   return { points, repayment, repaymentDate, liquidationDate, minimum };
 }
 
-export function compare(candles, loan) {
+export function compare(candles, loan, planB = null) {
   if (candles.length === 0)
     throw new Error("At least one completed candle is required.");
   const baseline = replay(candles, loan, 0);
   const capped = replay(candles, loan, loan.cap);
-  return { baseline, capped };
+  const alternative = planB
+    ? replay(candles, { ...loan, ...planB }, planB.cap)
+    : null;
+  return { baseline, capped, alternative };
 }

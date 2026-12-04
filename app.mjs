@@ -1,4 +1,4 @@
-import { compare, DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.2.0";
+import { compare, DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.2.5";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("loan-form");
@@ -12,6 +12,11 @@ const csvButton = byId("export");
 const endDate = byId("end-date");
 const trigger = byId("trigger");
 const target = byId("target");
+const comparePlan = byId("compare-plan");
+const planBFields = byId("plan-b");
+const capB = byId("cap-b");
+const triggerB = byId("trigger-b");
+const targetB = byId("target-b");
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -71,17 +76,29 @@ function readForm() {
   return loan;
 }
 
-function verdict({ baseline, capped }) {
+function verdict({ baseline, capped, alternative }) {
+  if (alternative) {
+    const a = capped.liquidationDate;
+    const b = alternative.liquidationDate;
+    if (a === null && b === null)
+      return "Both plans stayed at or above the liquidation threshold.";
+    if (a === null)
+      return "Plan A avoided a breach. Plan B fell below the threshold.";
+    if (b === null)
+      return "Plan B avoided a breach. Plan A fell below the threshold.";
+    if (a === b) return "Both plans fell below the threshold on the same day.";
+    return `Plan ${a > b ? "A" : "B"} delayed the breach, but both plans fell below the threshold.`;
+  }
   const a = baseline.liquidationDate;
   const b = capped.liquidationDate;
   if (a === null)
-    return "Your position stayed above the liquidation threshold without a repayment.";
+    return "Your loan stayed at or above the threshold without a repayment.";
   if (b === null)
-    return "Your cap would have kept this position above the liquidation threshold.";
-  if (a < b) return "Your cap would have delayed a liquidation breach.";
+    return "This repayment plan kept your loan at or above the threshold.";
+  if (a < b) return "This repayment delayed the breach.";
   if (!capped.repayment)
-    return "The position hit the threshold before the policy repaid any debt.";
-  return "A repayment within your cap would still have left this position exposed.";
+    return "Your loan fell below the threshold before any repayment.";
+  return "Your loan still fell below the threshold after the repayment.";
 }
 
 function renderStats(data) {
@@ -98,14 +115,50 @@ function renderStats(data) {
     .join("");
 }
 
-function renderChart({ candles, baseline, capped }) {
+function renderComparison({ loan, planB, baseline, capped, alternative }) {
+  const comparison = byId("comparison");
+  comparison.hidden = !alternative;
+  byId("stats").hidden = Boolean(alternative);
+  byId("plan-a-key").textContent = alternative ? "Plan A" : "With your cap";
+  byId("plan-b-key").hidden = !alternative;
+  if (!alternative) return;
+
+  const breach = (series) =>
+    series.liquidationDate === null
+      ? "No"
+      : date.format(series.liquidationDate);
+  const rows = [
+    ["Repayment cap", "—", money.format(loan.cap), money.format(planB.cap)],
+    [
+      "Amount repaid",
+      ...[baseline, capped, alternative].map((series) =>
+        money.format(series.repayment),
+      ),
+    ],
+    [
+      "Lowest health",
+      ...[baseline, capped, alternative].map((series) => h(series.minimum)),
+    ],
+    ["First breach", ...[baseline, capped, alternative].map(breach)],
+  ];
+  comparison.innerHTML = `<table class="comparison-table" aria-label="Repayment plan results">
+    <thead><tr><th scope="col">Outcome</th><th scope="col">No repay</th><th scope="col">Plan A</th><th scope="col">Plan B</th></tr></thead>
+    <tbody>${rows.map(([label, ...values]) => `<tr><th scope="row">${label}</th>${values.map((value) => `<td>${value}</td>`).join("")}</tr>`).join("")}</tbody>
+  </table>`;
+}
+
+function renderChart({ candles, baseline, capped, alternative }) {
   chartWidth = chart.clientWidth;
   const width = Math.max(200, chartWidth);
   const top = 16;
   const left = 44;
   const right = width - 15;
   const bottom = 168;
-  const values = [...baseline.points, ...capped.points].filter(Number.isFinite);
+  const values = [
+    ...baseline.points,
+    ...capped.points,
+    ...(alternative?.points ?? []),
+  ].filter(Number.isFinite);
   const upper = Math.max(1.1, ...values) * 1.025;
   const lower = Math.min(0.96, ...values) * 0.98;
   const x = (i) => left + (i * (right - left)) / (candles.length - 1);
@@ -128,14 +181,17 @@ function renderChart({ candles, baseline, capped }) {
       ? ""
       : `<circle cx="${x(repay)}" cy="${y(capped.points[repay])}" r="5" fill="#242424" stroke="#fafafa" stroke-width="2"/>`;
 
-  chart.innerHTML =
-    `<svg viewBox="0 0 ${width} 202" role="img" aria-label="Daily low health factor with and without repayment. Use Inspect a day for exact values.">
+  const secondLine = alternative
+    ? `<path d="${path(alternative.points)}" fill="none" stroke="#56616a" stroke-width="2.5" stroke-dasharray="1 4" stroke-linecap="round" stroke-linejoin="round"/>`
+    : "";
+  chart.innerHTML = `<svg viewBox="0 0 ${width} 202" role="img" aria-label="Daily low health factor by plan. Use Inspect a day for exact values.">
     <path d="M${left} ${top}V${bottom}H${right}M${left} ${(top + bottom) / 2}H${right}" fill="none" stroke="#d9d9d7"/>
     <line x1="${left}" y1="${y(1)}" x2="${right}" y2="${y(1)}" stroke="#834740" stroke-dasharray="5 5"/>
     <text x="${left - 8}" y="${y(1) + 4}" text-anchor="end" fill="#834740" font-size="12">1.00</text>
     <text x="${left - 8}" y="${top + 4}" text-anchor="end" fill="#5e5e5e" font-size="12">${h(upper)}</text>
     <path d="${path(baseline.points)}" fill="none" stroke="#777" stroke-width="2" stroke-linejoin="round"/>
     <path d="${path(capped.points)}" fill="none" stroke="#242424" stroke-width="2.5" stroke-dasharray="6 3" stroke-linejoin="round"/>
+    ${secondLine}
     ${dot}<line id="day-mark" y1="${top}" y2="${bottom}" stroke="#777" stroke-opacity=".75"/>
     ${marks.map((index, mark) => `<text x="${x(index)}" y="191" text-anchor="${["start", "middle", "end"][mark]}" fill="#5e5e5e" font-size="12">${date.format(candles[index].time)}</text>`).join("")}
   </svg>`;
@@ -145,11 +201,14 @@ function renderChart({ candles, baseline, capped }) {
 function inspectDay() {
   if (!current || !selectedMarker) return;
   const index = Number(slider.value);
-  const { candles, baseline, capped } = current;
+  const { candles, baseline, capped, alternative } = current;
   const position = selectedMarker.x(index);
   selectedMarker.element.setAttribute("x1", position);
   selectedMarker.element.setAttribute("x2", position);
-  const label = `${dateLong.format(candles[index].time)} UTC · Low without repay ${h(baseline.points[index])} · Low with cap ${h(capped.points[index])}`;
+  const outcomes = alternative
+    ? `Plan A ${h(capped.points[index])} · Plan B ${h(alternative.points[index])}`
+    : `With cap ${h(capped.points[index])}`;
+  const label = `${dateLong.format(candles[index].time)} UTC · No repay ${h(baseline.points[index])} · ${outcomes}`;
   byId("day-detail").textContent = label;
   slider.setAttribute("aria-valuetext", label);
 }
@@ -160,11 +219,13 @@ function render(data) {
     `Historical simulation · ${data.loan.asset} · ${data.loan.days} days · ${money.format(data.loan.debt)} debt`;
   const { repayment, repaymentDate } = data.capped;
   const remaining = data.loan.cap - repayment;
-  byId("policy-note").textContent =
-    repayment > 0
+  byId("policy-note").textContent = data.alternative
+    ? `Plan A trigger ${h(data.loan.trigger)}, target ${h(data.loan.target)}. Plan B trigger ${h(data.planB.trigger)}, target ${h(data.planB.target)}.`
+    : repayment > 0
       ? `One repayment on ${date.format(repaymentDate)}. ${money.format(remaining)} of the cap went unused. Target: ${h(data.loan.target)}.`
       : `No repayment occurred. Trigger: ${h(data.loan.trigger)}. Cap: ${money.format(data.loan.cap)}.`;
   renderStats(data);
+  renderComparison(data);
   byId("empty").hidden = true;
   byId("result-content").hidden = false;
   renderChart(data);
@@ -215,11 +276,25 @@ form.addEventListener("submit", async (event) => {
       : Date.now();
     const window = priceWindow(loan.days, end);
     const url = endpoint(loan.asset, window);
-    const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
-    if (!response.ok)
-      throw new Error("Couldn’t load market prices. Try again shortly.");
-    const candles = parseCandles(await response.json(), window);
-    current = { loan, candles, url, inputs, ...compare(candles, loan) };
+    const planB = comparePlan.checked
+      ? {
+          cap: capB.valueAsNumber,
+          trigger: triggerB.valueAsNumber,
+          target: targetB.valueAsNumber,
+        }
+      : null;
+    const candles =
+      current?.url.href === url.href
+        ? current.candles
+        : await loadCandles(url, window);
+    current = {
+      loan,
+      planB,
+      candles,
+      url,
+      inputs,
+      ...compare(candles, loan, planB),
+    };
     render(current);
     changeState("");
     completed = !hasChangedInputs();
@@ -255,9 +330,30 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-form.addEventListener("input", () => {
+async function loadCandles(url, window) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  if (!response.ok)
+    throw new Error("Couldn’t load market prices. Try again shortly.");
+  return parseCandles(await response.json(), window);
+}
+
+form.addEventListener("input", (event) => {
+  if (event.target === comparePlan) {
+    planBFields.disabled = !comparePlan.checked;
+    planBFields.hidden = !comparePlan.checked;
+    if (comparePlan.checked && triggerB.value === "") {
+      capB.value = byId("cap").value;
+      triggerB.value = trigger.value;
+      targetB.value = target.value;
+    }
+  }
   target.setCustomValidity(
     target.valueAsNumber <= trigger.valueAsNumber
+      ? "Enter a target above the repay trigger."
+      : "",
+  );
+  targetB.setCustomValidity(
+    targetB.valueAsNumber <= triggerB.valueAsNumber
       ? "Enter a target above the repay trigger."
       : "",
   );
@@ -292,13 +388,18 @@ form.addEventListener(
 endDate.max = new Date(priceWindow(1).start).toISOString().slice(0, 10);
 const requestedAsset = new URLSearchParams(location.search).get("asset");
 if (assets.has(requestedAsset)) byId("asset").value = requestedAsset;
+comparePlan.disabled = false;
 run.disabled = false;
 
 csvButton.addEventListener("click", () => {
   if (!current) return;
-  const { loan, candles, baseline, capped } = current;
+  const { loan, planB, candles, baseline, capped, alternative } = current;
+  const compareColumns = alternative
+    ? ",plan_b_cap_usd,plan_b_trigger,plan_b_target,plan_b_health,plan_b_repayment_usd,plan_b_breach"
+    : "";
   const lines = [
-    "date_utc,asset,collateral_units,debt_usd,threshold_percent,cap_usd,open_usd,low_usd,close_usd,baseline_health,capped_health,repayment_usd,baseline_breach,capped_breach,repay_trigger,target_health",
+    "date_utc,asset,collateral_units,debt_usd,threshold_percent,cap_usd,open_usd,low_usd,close_usd,baseline_health,capped_health,repayment_usd,baseline_breach,capped_breach,repay_trigger,target_health" +
+      compareColumns,
   ];
   candles.forEach(({ time, open, low, close }, index) =>
     lines.push(
@@ -319,6 +420,16 @@ csvButton.addEventListener("click", () => {
         time === capped.liquidationDate,
         loan.trigger,
         loan.target,
+        ...(alternative
+          ? [
+              planB.cap,
+              planB.trigger,
+              planB.target,
+              alternative.points[index] ?? "",
+              time === alternative.repaymentDate ? alternative.repayment : 0,
+              time === alternative.liquidationDate,
+            ]
+          : []),
       ].join(","),
     ),
   );

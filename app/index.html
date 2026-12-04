@@ -10,8 +10,8 @@
     />
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/mark.svg?v=1.2.0" type="image/svg+xml" />
-    <link rel="stylesheet" href="../styles.css?v=1.2.4" />
-    <script type="module" src="../app.mjs?v=1.2.3"></script>
+    <link rel="stylesheet" href="../styles.css?v=1.2.5" />
+    <script type="module" src="../app.mjs?v=1.2.5"></script>
     <script type="module" src="../markets.mjs?v=1.2.2"></script>
   </head>
   <body class="app-page">
@@ -36,7 +36,9 @@
     <main>
       <div class="wrap app-intro">
         <h1>Loan stress test.</h1>
-        <p>Compare your loan with and without a capped repayment.</p>
+        <p>
+          Replay past prices to see which repayment plan would have held up.
+        </p>
       </div>
       <section
         class="markets wrap app-markets"
@@ -205,6 +207,59 @@
                   The target must be higher than the trigger.
                 </p>
               </details>
+              <label class="compare-toggle" for="compare-plan">
+                <input
+                  type="checkbox"
+                  id="compare-plan"
+                  aria-controls="plan-b"
+                  disabled
+                />
+                Compare a second repayment plan
+              </label>
+              <fieldset class="comparison-inputs" id="plan-b" hidden disabled>
+                <legend>Plan B</legend>
+                <div class="field">
+                  <label for="cap-b">Repayment cap B (USD)</label
+                  ><input
+                    type="number"
+                    id="cap-b"
+                    name="cap-b"
+                    min="0"
+                    max="1000000000000"
+                    step="any"
+                    inputmode="decimal"
+                    required
+                  />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="trigger-b">Repay trigger B</label
+                    ><input
+                      type="number"
+                      id="trigger-b"
+                      name="trigger-b"
+                      min="1"
+                      max="5"
+                      step="0.01"
+                      inputmode="decimal"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="target-b">Target health factor B</label
+                    ><input
+                      type="number"
+                      id="target-b"
+                      name="target-b"
+                      min="1"
+                      max="5"
+                      step="0.01"
+                      inputmode="decimal"
+                      required
+                    />
+                  </div>
+                </div>
+              </fieldset>
               <button class="button run" type="submit" disabled>
                 Run replay
               </button>
@@ -289,10 +344,16 @@
                 <p class="verdict" id="verdict" role="status"></p>
                 <p class="policy-note" id="policy-note"></p>
                 <div class="stats" id="stats"></div>
+                <div id="comparison" hidden></div>
                 <div class="chart-key" aria-hidden="true">
                   <span><i></i>No repayment</span
-                  ><span><i></i>With your cap</span
-                  ><span><i></i>Liquidation threshold</span>
+                  ><span><i></i><span id="plan-a-key">With your cap</span></span
+                  ><span class="plan-b-key" id="plan-b-key" hidden
+                    ><i></i>Plan B</span
+                  >
+                  <span class="threshold-key"
+                    ><i></i>Liquidation threshold</span
+                  >
                 </div>
                 <div class="chart" id="chart"></div>
                 <label class="scrubber" for="inspect"
