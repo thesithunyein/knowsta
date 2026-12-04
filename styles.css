@@ -4,25 +4,6 @@
   font-weight: 400 700;
   font-display: swap;
 }
-@font-face {
-  font-family: Halant;
-  src: url("assets/fonts/halant-500.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: Halant;
-  src: url("assets/fonts/halant-600.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Libre Caslon Text";
-  src: url("assets/fonts/libre-caslon-text-italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
 :root {
   color-scheme: dark;
   --paper: #141414;
@@ -51,10 +32,7 @@
   --paper-grid: repeating-linear-gradient(90deg, var(--grid-line) 0 2px, transparent 2px 63px),
     repeating-linear-gradient(0deg, var(--grid-line) 0 2px, transparent 2px 63px);
   --grid-position: 6px 0, 0 -7px;
-  --serif: "Halant", Georgia, "Times New Roman", serif;
   --sans: "Geist", Arial, system-ui, sans-serif;
-  --mono: "Geist", Arial, system-ui, sans-serif;
-  --italic: "Libre Caslon Text", Georgia, serif;
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -177,8 +155,8 @@ section[id] {
   align-items: center;
   gap: 0.55rem;
   justify-self: start;
-  font: 700 1.65rem/1 var(--serif);
-  letter-spacing: -0.055em;
+  font: 700 1.35rem/1 var(--sans);
+  letter-spacing: -0.045em;
 }
 .brand img {
   flex: none;
@@ -292,12 +270,8 @@ footer a:hover,
   gap: 0.65rem;
 }
 .hero h1 {
-  font: 400 clamp(3.55rem, 6.25vw, 6.35rem) / 0.98 var(--serif);
-  letter-spacing: -0.076em;
-}
-.hero h1 em {
-  color: var(--ink);
-  font-weight: 400;
+  font: 650 clamp(3.1rem, 5.4vw, 5.5rem) / 1.02 var(--sans);
+  letter-spacing: -0.06em;
 }
 .hero-copy > p {
   max-width: 32ch;
@@ -331,8 +305,8 @@ footer a:hover,
 }
 .section-head h2,
 .faq h2 {
-  font: 400 clamp(2.35rem, 4.6vw, 4rem) / 1 var(--serif);
-  letter-spacing: -0.065em;
+  font: 650 clamp(1.95rem, 3.8vw, 3.25rem) / 1.08 var(--sans);
+  letter-spacing: -0.055em;
 }
 .section-head p,
 .faq-intro > p {
@@ -352,8 +326,8 @@ footer a:hover,
   padding: 1.5rem;
 }
 .panel h2 {
-  font: 600 1.7rem/1.05 var(--serif);
-  letter-spacing: -0.048em;
+  font: 650 1.35rem/1.15 var(--sans);
+  letter-spacing: -0.04em;
 }
 .panel-title {
   margin-bottom: 1.15rem;
@@ -570,7 +544,7 @@ footer a:hover,
   color: var(--muted);
 }
 .stat strong {
-  font: 600 1rem/1.5 var(--mono);
+  font: 600 1rem/1.5 var(--sans);
 }
 .chart-key {
   display: flex;
@@ -716,7 +690,7 @@ footer a:hover,
   align-items: center;
   padding: 0.95rem 1.15rem;
   min-height: 4.4rem;
-  font: 600 clamp(1.16rem, 1.8vw, 1.36rem) / 1.2 var(--serif);
+  font: 650 clamp(1rem, 1.6vw, 1.15rem) / 1.28 var(--sans);
 }
 .faq-list summary::after {
   display: grid;
@@ -816,9 +790,9 @@ details p {
 }
 .footer-signature a {
   display: inline-block;
-  padding: 0.1em 0.05em 0.06em 0;
-  font: 600 clamp(3.5rem, 25vw, 19rem) / 0.81 var(--serif);
-  font-size: clamp(3.5rem, 26cqi, 21rem);
+  padding: 0.1em 0.04em 0.14em 0;
+  font: 650 clamp(3rem, 22vw, 17rem) / 0.94 var(--sans);
+  font-size: clamp(3rem, 23cqi, 18rem);
   letter-spacing: -0.063em;
   text-decoration: none;
 }
@@ -853,7 +827,7 @@ body:not(.home-page) .footer-signature a {
     min-height: 420px;
   }
   .hero h1 {
-    font-size: clamp(3.5rem, 7.2vw, 5.6rem);
+    font-size: clamp(2.75rem, 5.7vw, 4.75rem);
   }
   .work-grid {
     grid-template-columns: minmax(260px, 1fr) minmax(0, 1.5fr);
@@ -888,8 +862,7 @@ body:not(.home-page) .footer-signature a {
     padding: 2.6rem 0 0;
   }
   .hero h1 {
-    font-size: clamp(3.05rem, 9.3vw, 5.3rem);
-    letter-spacing: -0.07em;
+    font-size: clamp(2.3rem, 8.8vw, 3.8rem);
   }
   .hero-visual {
     margin: -0.25rem 0 0;
@@ -929,32 +902,8 @@ body:not(.home-page) .footer-signature a {
   }
 }
 
-.brand {
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.hero h1,
-.app-intro h1,
-.docs-header h1 {
-  font-weight: 600;
-  letter-spacing: -0.045em;
-}
-.hero h1 em {
-  font-family: var(--italic);
-  letter-spacing: -0.068em;
-}
 .hero-visual img {
   filter: grayscale(1);
-}
-.section-head h2,
-.faq h2,
-.docs-body h2 {
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-.flow-grid li h3 {
-  font-weight: 500;
-  letter-spacing: -0.03em;
 }
 .stats,
 .market-price,
@@ -1076,7 +1025,7 @@ body:not(.home-page) .footer-signature a {
   padding-block: 1.85rem;
 }
 .app-intro h1 {
-  font: 600 clamp(2.65rem, 4.8vw, 4.25rem) / 1 var(--serif);
+  font: 650 clamp(2.2rem, 4.25vw, 3.7rem) / 1.07 var(--sans);
   letter-spacing: -0.045em;
 }
 .app-intro p {
@@ -1194,7 +1143,7 @@ body:not(.home-page) .footer-signature a {
 }
 @media (max-width: 350px) {
   .brand {
-    font-size: 1.38rem;
+    font-size: 1.2rem;
   }
   .brand img {
     width: 29px;
@@ -1298,8 +1247,8 @@ body:not(.home-page) .footer-signature a {
 }
 .flow-grid li h3 {
   margin: 0.75rem 0 0.25rem;
-  font: 400 1.45rem/1.1 var(--serif);
-  letter-spacing: -0.04em;
+  font: 650 1.14rem/1.2 var(--sans);
+  letter-spacing: -0.03em;
 }
 .flow-grid li p {
   color: var(--text);
@@ -1383,8 +1332,8 @@ body:not(.home-page) .footer-signature a {
   padding-block: 2.3rem;
 }
 .docs-header h1 {
-  font: 600 clamp(2.65rem, 5.2vw, 4.65rem) / 1 var(--serif);
-  letter-spacing: -0.07em;
+  font: 650 clamp(2.2rem, 4.3vw, 3.7rem) / 1.07 var(--sans);
+  letter-spacing: -0.05em;
   margin-bottom: 0.55rem;
 }
 .docs-header p,
@@ -1442,8 +1391,8 @@ body:not(.home-page) .footer-signature a {
   background: var(--panel);
 }
 .docs-body h2 {
-  font: 400 2.2rem/1 var(--serif);
-  letter-spacing: -0.055em;
+  font: 650 1.65rem/1.12 var(--sans);
+  letter-spacing: -0.045em;
   margin-bottom: 0.65rem;
 }
 .docs-body p + p {
@@ -1461,7 +1410,7 @@ body:not(.home-page) .footer-signature a {
   background: var(--surface-raised);
   padding: 0.08rem 0.25rem;
   border-radius: 4px;
-  font-family: var(--mono);
+  font-family: var(--sans);
   overflow-wrap: anywhere;
 }
 
@@ -1485,7 +1434,7 @@ body:not(.home-page) .footer-signature a {
     padding: 0.85rem;
   }
   .flow-grid li h3 {
-    font-size: 1.28rem;
+    font-size: 1.06rem;
   }
   .flow-art {
     height: 4.6rem;
