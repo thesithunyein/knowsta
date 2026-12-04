@@ -1,32 +1,90 @@
 # Knowsta
 
-Knowsta compares how a collateralized loan would have behaved during a historical selloff, with and without a capped repayment. It supports BTC, ETH and SOL collateral against fixed USD debt. Position parameters stay in browser memory, and market requests contain only the selected asset and date range.
+Stress-test a DeFi loan against historical BTC, ETH, or SOL prices. Compare doing nothing with up to two one-time repayment plans to see how much each would have spent, when it would have paid, and whether it would have crossed the liquidation threshold.
 
-## Run locally
+[Live site](https://knowsta.vercel.app/) · [Open the app](https://knowsta.vercel.app/app/) · [Replay guide](https://knowsta.vercel.app/docs/)
 
-Serve this directory with any static server, for example `python -m http.server 8000`. Open `http://localhost:8000`. No build step, account, API key or wallet is required. Use `node --test` to check the replay rules.
+## Run a replay
 
-## Replay method
+1. Open the [app](https://knowsta.vercel.app/app/). Enter the collateral asset and units, remaining debt in USD, and the lender's liquidation threshold.
+2. If you have a supported Aave position, use **Import from Aave V3** to fill those fields. On Ethereum mainnet the importer supports one WETH collateral reserve and one USDC, USDT, or DAI borrow. Paste a public Ethereum address and select **Read position**. Knowsta reads the collateral, USD debt estimate, and effective liquidation threshold at one Ethereum block. It also displays Aave's health factor at that block.
+3. Set how much you would spend on one repayment and choose 7, 30, or 90 completed UTC days. Use **Replay settings** to select an earlier end date or change the health-factor trigger and target.
+4. Select **Run replay**. Add a second plan to compare a different cap, trigger, or target on the same loan and price history.
+5. Review the daily health chart, repayment and breach dates, and summary for each path. Use **Export CSV** to save the inputs, daily prices, and modeled outcomes.
 
-- Read an Aave V3 Ethereum position with WETH collateral and one USDC, USDT, or DAI borrow. The browser sends read-only calls to PublicNode and imports collateral units, USD debt, and the effective threshold from one Ethereum block. [Aave pool and account data](https://aave.com/docs/aave-v3/smart-contracts/pool) · [Aave Ethereum address book](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Ethereum.sol)
-- Fetch 7, 30 or 90 complete UTC daily candles from Coinbase Exchange. Choose the latest complete day or a historical end date. Check that the returned range has no missing days.
-- Calculate health factor as collateral units × collateral price × liquidation threshold ÷ remaining debt. A value below 1.0 marks a liquidation breach in this model.
-- A close at or below the configurable trigger schedules a one-time repayment at the next opening price, provided the position is still above or at 1.0 at the open. The policy aims for the configurable target health factor and honors the user’s spending cap. The defaults are 1.15 and 1.20. The baseline assumes the loan receives no repayment.
-- Optionally compare a second repayment plan on the same loan and dates. Each path stops once it crosses below 1.0. The CSV includes the market data, inputs and outcomes for the paths shown.
-- For a plan that repaid and still crossed the threshold, estimate the one-time payment that would have kept health at or above 1.0 through the same dates. The estimate uses later prices in hindsight.
+Manual entry is available if the import is unsupported or the Ethereum provider is unavailable. The repayment cap is always your input.
 
-The app is a read-only stress test. Exchange prices can differ from lender oracle prices. The calculation assumes a single volatile collateral asset, fixed USD debt and threshold, and excludes interest, fees, execution delay beyond the modeled next open, slippage and subsequent liquidation activity.
+## How the replay works
 
-## Deployment
+Knowsta calculates health factor as collateral units × USD price × liquidation threshold ÷ remaining USD debt. A health factor below 1.00 counts as a modeled liquidation breach.
 
-GitHub Pages serves the root of `main` directly. Paths are relative so the site works on a GitHub Pages project URL or a custom domain. Bump the version on changed CSS and script URLs for each release so cached assets continue to match the page markup.
+- The baseline keeps the starting debt. Each repayment plan schedules one repayment when the daily close reaches or falls below its trigger.
+- Repayment is evaluated at the next daily open, provided health is still at least 1.00. It aims for the target health factor within the spending cap. The default trigger is 1.15 and the default target is 1.20.
+- The chart shows each path's daily minimum health factor. A path stops at the first breach. The replay requires a complete run of daily candles and reports a gap if the provider returns incomplete history.
+- If a plan repays and later breaches the threshold, the results estimate what a larger payment on that same day would have needed to be. The explanation shows whether the spending cap was too low or the plan's target led it to repay less than the cap allowed. This estimate uses prices from later in the replay.
 
-The home page shows current ETH/USD, BTC/USD and SOL/USD market prices with seven-day charts. `/app/` contains the loan replay and compact market bar. Quotes use Coinbase Exchange's [ticker](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-ticker) and [statistics](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-stats) and refresh about once a minute while the page is visible. Historical replay uses completed daily candles.
+The simulation applies today's entered or imported position to a historical price window. It uses one collateral asset, fixed opening USD debt, and a fixed liquidation threshold. It excludes debt accrual, fees, slippage, and partial liquidation. Coinbase Exchange prices can differ from lender oracle prices. Repayments are simulated in the browser.
 
-## Sources and design
+## Data and privacy
 
-The monochrome theme uses Geist, Halant, and Libre Caslon Text, self-hosted with their font licenses in `assets/fonts/`. The [Althor reference](https://templates.webflow.com/html/althor-website-template) informed the typography and supplies the linked cloud, database, cube, and lightning icons. Knowsta’s mark and relief artwork are original SVGs.
+- **Market prices.** The homepage shows ETH/USD, BTC/USD, and SOL/USD quotes, 24-hour changes, and charts of the last seven completed daily closes. The app shows the same quotes in a compact market bar. Quotes refresh about once a minute while the page is visible. The replay uses completed daily candles. [Ticker](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-ticker) · [24-hour statistics](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-stats) · [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles)
+- **Aave import.** The browser sends the public address to PublicNode's Ethereum RPC when you request an import. Reads use `eth_blockNumber` and `eth_call`. The app requires no account, wallet connection, signing, or API keys. [Aave Pool reference](https://aave.com/docs/aave-v3/smart-contracts/pool) · [Aave Ethereum address book](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Ethereum.sol)
+- **Loan details.** Inputs and results stay in browser memory. Coinbase requests carry market identifiers and, for historical candles, the requested dates. The locally generated CSV includes loan amounts and settings. It omits the imported wallet address.
 
-The public price source is the [Coinbase Exchange candles endpoint](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles). The [Aave health factor documentation](https://aave.com/help/borrowing/liquidations) describes the underlying threshold concept.
+## Develop locally
 
-The hosted [replay guide](https://thesithunyein.github.io/knowsta/docs/) covers the input fields, chart, exports and limits. Workflow and navigation icons are official SVGs from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0/icons), with the [upstream license](assets/icons/LICENSE) checked in alongside them.
+Knowsta uses plain HTML, CSS, and JavaScript modules. Run any static HTTP server from the repository root. For example, with Python 3 installed:
+
+```sh
+git clone https://github.com/thesithunyein/knowsta.git
+cd knowsta
+python -m http.server 8000
+```
+
+Open <http://localhost:8000/>. Visit `/app/` for the loan workspace and `/docs/` for the replay guide. The pages load directly with no dependency installation or build step. Live market data and Aave import require internet access.
+
+Run the automated tests with Node.js 22 or newer from the repository root:
+
+```sh
+node --test
+```
+
+The tests cover quote parsing, historical candles and replay calculations, and Aave response handling using fixtures.
+
+| Path | What it contains |
+| --- | --- |
+| `index.html` | Homepage, market board, workflow, and FAQ |
+| `app/index.html`, `app.mjs` | Loan form, comparison chart, and CSV export |
+| `docs/index.html` | User guide, inputs, results, and data limits |
+| `replay.mjs` | Candle validation, repayment simulation, and comparison |
+| `aave.mjs` | Read-only Aave position import |
+| `markets.mjs` | Coinbase quotes and homepage price charts |
+| `styles.css`, `assets/` | Shared design, local fonts, icons, and illustrations |
+
+## Deploy
+
+**Vercel production.** The [production site](https://knowsta.vercel.app/) uses a prebuilt static deployment. In a Vercel-linked staging directory, copy `index.html`, `styles.css`, the four runtime `.mjs` files, and the `app/`, `docs/`, and `assets/` directories into `.vercel/output/static/`. Write this routing configuration to `.vercel/output/config.json`. [Vercel Build Output API](https://vercel.com/docs/build-output-api)
+
+```json
+{
+  "version": 3,
+  "routes": [
+    { "src": "^/app$", "status": 308, "headers": { "Location": "/app/" } },
+    { "src": "^/docs$", "status": 308, "headers": { "Location": "/docs/" } },
+    { "src": "^/$", "dest": "/index.html" },
+    { "src": "^/app/$", "dest": "/app/index.html" },
+    { "src": "^/docs/$", "dest": "/docs/index.html" },
+    { "handle": "filesystem" }
+  ]
+}
+```
+
+From the staging directory, run `vercel deploy --prebuilt --prod` with the Vercel CLI. The trailing slashes keep relative asset links working on the app and docs routes.
+
+**GitHub Pages.** The [Pages mirror](https://thesithunyein.github.io/knowsta/) serves the root of `main` with `.nojekyll`. Relative paths let it run under the repository URL.
+
+For website releases, update the versions in any changed CSS, script, or module URLs so cached assets match the new markup. Verify the homepage, app, and docs on the deployed host.
+
+## Design credits
+
+Knowsta uses original SVG brand artwork and the self-hosted Geist, Halant, and Libre Caslon Text typefaces. Font licenses live in [assets/fonts](assets/fonts/). Local interface icons are from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0/icons) under its [included license](assets/icons/LICENSE). The [Althor template](https://templates.webflow.com/html/althor-website-template) informed the typography and supplies the linked cloud, database, cube, and lightning illustrations.
