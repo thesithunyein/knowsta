@@ -11,9 +11,9 @@
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
     <script src="../theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="../styles.css?v=1.7.0" />
+    <link rel="stylesheet" href="../styles.css?v=1.8.0" />
     <script type="module" src="../app.mjs?v=1.4.0"></script>
-    <script type="module" src="../markets.mjs?v=1.7.0"></script>
+    <script type="module" src="../markets.mjs?v=1.8.0"></script>
   </head>
   <body class="app-page">
     <a class="skip" href="#replay">Skip to the replay</a>
@@ -33,7 +33,7 @@
             Markets
           </a>
           <a href="./" aria-current="page">
-            <img src="../assets/icons/sliders-horizontal.svg" width="16" height="16" alt="" />
+            <img src="../assets/icons/history.svg" width="16" height="16" alt="" />
             Replay
           </a>
           <a href="../docs/">
@@ -317,12 +317,15 @@
               </div>
               <div class="price-panel price-preview" id="empty" data-price-chart data-follow-loan>
                 <div class="price-panel-heading">
-                  <h3 data-price-title>Recent price history</h3>
+                  <h3 class="price-asset-title">
+                    <img class="asset-icon" src="../assets/icons/ethereum.png" width="20" height="20" alt="" data-price-icon />
+                    <span data-price-title>ETH/USD price history</span>
+                  </h3>
                 </div>
                 <div class="price-chart" data-price-plot></div>
                 <p class="chart-loading" data-chart-status role="status">Loading daily closes…</p>
                 <div class="price-panel-footer">
-                  <p data-chart-range>7 completed UTC days · Coinbase Exchange</p>
+                  <p data-chart-range>Completed UTC days · Coinbase Exchange</p>
                   <a class="market-link" href="../docs/#results">Reading results</a>
                 </div>
                 <noscript><p>Enable JavaScript to load market prices.</p></noscript>

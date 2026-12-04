@@ -750,9 +750,9 @@ details p {
   color: var(--text);
 }
 .footer-signature {
+  text-align: center;
   container-type: inline-size;
   border-block: 1px solid var(--line);
-  text-align: start;
 }
 .footer-signature a {
   display: inline-block;
@@ -765,7 +765,6 @@ details p {
   text-decoration: none;
 }
 body:not(.home-page) .footer-signature {
-  text-align: start;
   border-top: 1px solid var(--line);
   border-bottom: 0;
 }
@@ -900,10 +899,27 @@ body:not(.home-page) .footer-signature a {
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
 }
-.price-preview {
+.price-preview:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding-top: 1.2rem;
   margin-top: 1.15rem;
   border-top: 1px solid var(--line);
+}
+.price-preview .price-chart:not(:empty) {
+  display: grid;
+  flex: 1;
+  align-items: center;
+}
+.price-preview .price-panel-footer {
+  margin-top: auto;
+  padding-top: 0.9rem;
+}
+@media (min-width: 761px) {
+  .work-grid:has(.price-preview:not([hidden])) {
+    align-items: stretch;
+  }
 }
 .price-panel-heading,
 .price-panel-footer {
@@ -926,9 +942,20 @@ body:not(.home-page) .footer-signature a {
   border: 1px solid var(--line);
   border-radius: 9px;
 }
+.market-picker button,
+.price-asset-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.asset-icon {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
 .market-picker button {
   min-height: 40px;
-  padding: 0 0.55rem;
+  padding: 0 0.45rem;
   border: 0;
   border-radius: 7px;
   background: transparent;

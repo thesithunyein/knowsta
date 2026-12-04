@@ -11,8 +11,8 @@
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/knowsta-mark.png" type="image/png" />
     <script src="theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="styles.css?v=1.7.0" />
-    <script type="module" src="markets.mjs?v=1.7.0"></script>
+    <link rel="stylesheet" href="styles.css?v=1.8.0" />
+    <script type="module" src="markets.mjs?v=1.8.0"></script>
   </head>
   <body class="home-page">
     <a class="skip" href="#replay">Skip to the markets</a>
@@ -32,7 +32,7 @@
             Markets
           </a>
           <a href="app/">
-            <img src="assets/icons/sliders-horizontal.svg" width="16" height="16" alt="" />
+            <img src="assets/icons/history.svg" width="16" height="16" alt="" />
             Replay
           </a>
           <a href="docs/">
@@ -66,9 +66,15 @@
             <div class="price-panel-heading">
               <h2 id="market-title">Markets</h2>
               <div class="market-picker" role="group" aria-label="Market asset">
-                <button type="button" data-market-asset="ETH" aria-pressed="true">ETH</button>
-                <button type="button" data-market-asset="BTC" aria-pressed="false">BTC</button>
-                <button type="button" data-market-asset="SOL" aria-pressed="false">SOL</button>
+                <button type="button" data-market-asset="ETH" aria-pressed="true">
+                  <img class="asset-icon" src="assets/icons/ethereum.png" width="16" height="16" alt="" />ETH
+                </button>
+                <button type="button" data-market-asset="BTC" aria-pressed="false">
+                  <img class="asset-icon" src="assets/icons/bitcoin.svg" width="16" height="16" alt="" />BTC
+                </button>
+                <button type="button" data-market-asset="SOL" aria-pressed="false">
+                  <img class="asset-icon" src="assets/icons/solana.svg" width="16" height="16" alt="" />SOL
+                </button>
               </div>
             </div>
             <div class="market-quote">

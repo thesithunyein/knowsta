@@ -4,7 +4,11 @@ const COINBASE = "https://api.exchange.coinbase.com/products/";
 const REFRESH = 60_000;
 const REQUEST_TIMEOUT = 10_000;
 const CHART_DAYS = 7;
-const MARKETS = new Set(["ETH", "BTC", "SOL"]);
+const MARKET_ICONS = new Map([
+  ["ETH", "ethereum.png"],
+  ["BTC", "bitcoin.svg"],
+  ["SOL", "solana.svg"],
+]);
 const dayLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
   month: "short",
@@ -66,7 +70,7 @@ async function getCandles(asset, range) {
   return parseCandles(await get(`${asset}-USD/candles?${query}`), range);
 }
 
-function drawPrices(asset, candles) {
+function drawPrices(asset, candles, height) {
   const closes = candles.map(({ close }) => close);
   const low = Math.min(...closes);
   const high = Math.max(...closes);
@@ -76,7 +80,7 @@ function drawPrices(asset, candles) {
   const start = 78;
   const end = 468;
   const top = 15;
-  const bottom = 128;
+  const bottom = height - 24;
   const x = (index) => start + index * (end - start) / (candles.length - 1);
   const y = (price) => bottom - (price - lower) / (upper - lower) * (bottom - top);
   const path = closes.map((price, index) =>
@@ -88,13 +92,13 @@ function drawPrices(asset, candles) {
   }).join("");
   const firstDay = dayLabel.format(candles[0].time);
   const lastDay = dayLabel.format(candles.at(-1).time);
-  return `<svg viewBox="0 0 480 152" role="img" aria-label="${asset}/USD daily closes from ${firstDay} to ${lastDay}, ${usd.format(closes[0])} to ${usd.format(closes.at(-1))}">
+  return `<svg viewBox="0 0 480 ${height}" role="img" aria-label="${asset}/USD daily closes from ${firstDay} to ${lastDay}, ${usd.format(closes[0])} to ${usd.format(closes.at(-1))}">
     ${guides}
     <path d="${path} L${end} ${bottom}H${start}Z" class="price-area"/>
     <path d="${path}" class="price-line"/>
     <circle cx="${end}" cy="${y(closes.at(-1))}" r="3.5" class="price-end"/>
-    <text x="${start}" y="149">${firstDay}</text>
-    <text x="${end}" y="149" text-anchor="end">${lastDay}</text>
+    <text x="${start}" y="${height - 3}">${firstDay}</text>
+    <text x="${end}" y="${height - 3}" text-anchor="end">${lastDay}</text>
   </svg>`;
 }
 
@@ -109,6 +113,8 @@ function mountPriceChart(panel) {
   const title = panel.querySelector("[data-price-title]");
   const loan = panel.hasAttribute("data-follow-loan") ? document.getElementById("loan-form") : null;
   const assetField = loan?.elements.namedItem("asset");
+  const daysField = loan?.elements.namedItem("days");
+  const icon = panel.querySelector("[data-price-icon]");
   const history = new Map();
   let chosen = "ETH";
   let request = 0;
@@ -118,10 +124,11 @@ function mountPriceChart(panel) {
   async function refresh(forceQuote = false) {
     if (panel.hidden) return;
     const asset = assetField?.value ?? chosen;
-    if (!MARKETS.has(asset)) return;
+    if (!MARKET_ICONS.has(asset)) return;
+    const days = daysField ? Number(daysField.value) : CHART_DAYS;
     const now = Date.now();
-    const range = priceWindow(CHART_DAYS, now);
-    const key = `${asset}:${range.end}`;
+    const range = priceWindow(days, now);
+    const key = `${asset}:${range.start}:${range.end}`;
     const changed = key !== shownKey;
     if (!changed && (!forceQuote || now - lastQuote < REFRESH)) return;
     const version = ++request;
@@ -131,8 +138,9 @@ function mountPriceChart(panel) {
       plot.replaceChildren();
       status.hidden = false;
       status.textContent = "Loading daily closes…";
-      rangeLabel.textContent = "7 completed UTC days · Coinbase Exchange";
+      rangeLabel.textContent = `${days} completed UTC days · Coinbase Exchange`;
       if (title) title.textContent = `${asset}/USD price history`;
+      if (icon) icon.src = new URL(`./assets/icons/${MARKET_ICONS.get(asset)}`, import.meta.url).href;
     }
     if (livePrice) {
       if (changed) {
@@ -161,7 +169,7 @@ function mountPriceChart(panel) {
     try {
       const candles = await pending;
       if (version !== request) return;
-      plot.innerHTML = drawPrices(asset, candles);
+      plot.innerHTML = drawPrices(asset, candles, loan ? 224 : 152);
       status.hidden = true;
     } catch {
       if (version !== request) return;
