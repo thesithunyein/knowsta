@@ -11,7 +11,7 @@
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
     <script src="../theme.js?v=1.4.0"></script>
-    <link rel="stylesheet" href="../styles.css?v=1.4.1" />
+    <link rel="stylesheet" href="../styles.css?v=1.5.0" />
     <script type="module" src="../app.mjs?v=1.4.0"></script>
     <script type="module" src="../markets.mjs?v=1.4.0"></script>
   </head>
@@ -28,8 +28,18 @@
           />Knowsta</a
         >
         <nav aria-label="Main navigation">
-          <a href="../#replay">Markets</a
-          ><a href="./" aria-current="page">App</a><a href="../docs/">Docs</a>
+          <a href="../#replay">
+            <img src="../assets/icons/chart-no-axes-combined.svg" width="16" height="16" alt="" />
+            Markets
+          </a>
+          <a href="./" aria-current="page">
+            <img src="../assets/icons/sliders-horizontal.svg" width="16" height="16" alt="" />
+            Replay
+          </a>
+          <a href="../docs/">
+            <img src="../assets/icons/book-open.svg" width="16" height="16" alt="" />
+            Docs
+          </a>
         </nav>
         <div class="header-actions">
           <a class="button small" href="../docs/">Replay guide</a>
@@ -40,38 +50,45 @@
       </div>
     </header>
     <main>
-      <div class="wrap app-intro">
-        <h1>Loan stress test.</h1>
-        <p>
-          Replay past prices to see which repayment plan would have held up.
-        </p>
-      </div>
-      <section
-        class="markets wrap app-markets"
-        aria-labelledby="app-market-title"
-        data-market
-      >
-        <div class="section-head">
-          <h2 class="market-source-label" id="app-market-title">
-            <img
-              src="https://cdn.prod.website-files.com/6af4219a92b3ab83783bb176/6af42cd0f7240c91f8da4662_tool-cloud.svg"
-              alt=""
-              width="20"
-              height="20"
-              referrerpolicy="no-referrer"
-            />
-            Market prices
-          </h2>
-          <p class="market-clock">Loading prices…</p>
+      <div class="stage">
+        <div class="wrap app-stage">
+          <div class="app-intro">
+            <h1>Loan stress test</h1>
+            <p>
+              Compare repayment plans on the same price history.
+            </p>
+          </div>
+          <section
+            class="markets app-markets"
+            aria-labelledby="app-market-title"
+            data-market
+          >
+            <div class="section-head">
+              <h2 class="market-source-label" id="app-market-title">
+                <img
+                  src="https://cdn.prod.website-files.com/6af4219a92b3ab83783bb176/6af42cd0f7240c91f8da4662_tool-cloud.svg"
+                  alt=""
+                  width="20"
+                  height="20"
+                  referrerpolicy="no-referrer"
+                />
+                Market prices
+              </h2>
+              <p class="market-clock">Loading prices…</p>
+            </div>
+            <div class="market-grid"></div>
+            <noscript><p>Enable JavaScript to view market prices.</p></noscript>
+          </section>
         </div>
-        <div class="market-grid"></div>
-        <noscript><p>Enable JavaScript to view market prices.</p></noscript>
-      </section>
+      </div>
       <section class="workspace" id="replay" aria-label="Loan replay workspace">
         <div class="wrap">
           <div class="work-grid">
             <form class="panel controls" id="loan-form">
-              <h2>Your position</h2>
+              <div class="panel-title">
+                <h2>Your position</h2>
+                <p>Import a loan from Aave or enter its details.</p>
+              </div>
               <details class="position-import">
                 <summary>Import from Aave V3</summary>
                 <p>
@@ -367,7 +384,7 @@
                   />
                 </svg>
                 <div>
-                  <p>Enter your loan and run a replay.</p>
+                  <p>Run a replay to see when each plan would have repaid or crossed the liquidation threshold.</p>
                   <a href="../docs/#results">How to read the results</a>
                 </div>
               </div>

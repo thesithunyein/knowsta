@@ -11,10 +11,10 @@
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/knowsta-mark.png" type="image/png" />
     <script src="theme.js?v=1.4.0"></script>
-    <link rel="stylesheet" href="styles.css?v=1.4.1" />
+    <link rel="stylesheet" href="styles.css?v=1.5.0" />
     <script type="module" src="markets.mjs?v=1.4.0"></script>
   </head>
-  <body>
+  <body class="home-page">
     <a class="skip" href="#replay">Skip to the markets</a>
     <header class="site-header" id="top">
       <div class="wrap header-inner">
@@ -27,8 +27,18 @@
           />Knowsta</a
         >
         <nav aria-label="Main navigation">
-          <a href="#replay" aria-current="page">Markets</a><a href="app/">App</a
-          ><a href="docs/">Docs</a>
+          <a href="#replay" aria-current="page">
+            <img src="assets/icons/chart-no-axes-combined.svg" width="16" height="16" alt="" />
+            Markets
+          </a>
+          <a href="app/">
+            <img src="assets/icons/sliders-horizontal.svg" width="16" height="16" alt="" />
+            Replay
+          </a>
+          <a href="docs/">
+            <img src="assets/icons/book-open.svg" width="16" height="16" alt="" />
+            Docs
+          </a>
         </nav>
         <div class="header-actions">
           <a class="button small" href="app/">Open app</a>
@@ -40,26 +50,27 @@
     </header>
 
     <main>
-      <section class="hero wrap" aria-labelledby="headline">
-        <div class="hero-copy">
-          <h1 id="headline">Test your loan<br />against <em>a selloff.</em></h1>
-          <p>
-            Enter your loan and replay past prices. See when it would have hit
-            liquidation and whether a repayment would have helped.
-          </p>
-          <div class="hero-actions">
-            <a class="button" href="app/">Stress-test a loan</a>
-            <a class="button outline" href="#how-it-works">How it works</a>
+      <section class="stage" aria-labelledby="headline">
+        <div class="hero wrap">
+          <div class="hero-copy">
+            <h1 id="headline">Stress-test your<br /><em>DeFi loan.</em></h1>
+            <p>
+              See whether your repayment plan would have held up in a real selloff.
+            </p>
+            <div class="hero-actions">
+              <a class="button" href="app/">Run a replay</a>
+              <a class="button outline" href="#how-it-works">How it works</a>
+            </div>
           </div>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-          <img
-            src="assets/relief.svg?v=1.1.0"
-            alt=""
-            width="700"
-            height="540"
-            fetchpriority="high"
-          />
+          <div class="hero-visual" aria-hidden="true">
+            <img
+              src="assets/relief.svg?v=1.1.0"
+              alt=""
+              width="700"
+              height="540"
+              fetchpriority="high"
+            />
+          </div>
         </div>
       </section>
 

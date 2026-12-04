@@ -11,9 +11,9 @@
     <title>Replay guide — Knowsta</title>
     <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
     <script src="../theme.js?v=1.4.0"></script>
-    <link rel="stylesheet" href="../styles.css?v=1.4.1" />
+    <link rel="stylesheet" href="../styles.css?v=1.5.0" />
   </head>
-  <body>
+  <body class="docs-page">
     <a class="skip" href="#quick-start">Skip to the guide</a>
     <header class="site-header">
       <div class="wrap header-inner">
@@ -26,8 +26,18 @@
           />Knowsta</a
         >
         <nav aria-label="Main navigation">
-          <a href="../#replay">Markets</a><a href="../app/">App</a
-          ><a href="./" aria-current="page">Docs</a>
+          <a href="../#replay">
+            <img src="../assets/icons/chart-no-axes-combined.svg" width="16" height="16" alt="" />
+            Markets
+          </a>
+          <a href="../app/">
+            <img src="../assets/icons/sliders-horizontal.svg" width="16" height="16" alt="" />
+            Replay
+          </a>
+          <a href="./" aria-current="page">
+            <img src="../assets/icons/book-open.svg" width="16" height="16" alt="" />
+            Docs
+          </a>
         </nav>
         <div class="header-actions">
           <a class="button small" href="../app/#replay">Open replay</a>
@@ -37,12 +47,17 @@
         </div>
       </div>
     </header>
-    <main class="wrap">
-      <div class="docs-header">
-        <h1>Replay guide.</h1>
-        <p>Set your loan inputs, test a repayment rule, and read the result.</p>
+    <main>
+      <div class="stage">
+        <div class="wrap docs-header">
+          <div>
+            <h1>Replay guide</h1>
+            <p>Set up a loan, compare repayment plans, and read the chart.</p>
+          </div>
+          <a class="button outline" href="../app/#replay">Run a replay</a>
+        </div>
       </div>
-      <div class="docs-main">
+      <div class="wrap docs-main">
         <nav class="docs-nav" aria-label="On this page">
           <p>On this page</p>
           <a href="#quick-start">Quick start</a
