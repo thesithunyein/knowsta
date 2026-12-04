@@ -86,7 +86,7 @@ function sparkline(closes) {
         `${index ? "L" : "M"}${x.toFixed(2)} ${vertical.toFixed(2)}`,
     )
     .join(" ");
-  return `<svg viewBox="0 0 140 38" role="img" aria-label="Seven completed daily closes, ${usd.format(closes[0])} to ${usd.format(closes.at(-1))}"><path d="M3 34H137" stroke="#ddd" stroke-dasharray="3 4"/><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="137" cy="${y(closes.at(-1)).toFixed(2)}" r="2.4" fill="currentColor"/></svg>`;
+  return `<svg viewBox="0 0 140 38" role="img" aria-label="Seven completed daily closes, ${usd.format(closes[0])} to ${usd.format(closes.at(-1))}"><path d="M3 34H137" stroke="var(--line)" stroke-dasharray="3 4"/><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="137" cy="${y(closes.at(-1)).toFixed(2)}" r="2.4" fill="currentColor"/></svg>`;
 }
 
 function mountMarkets(element) {
