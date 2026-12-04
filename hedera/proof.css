@@ -1,0 +1,67 @@
+.proof-body {
+  padding-block: clamp(1.6rem, 4vw, 3rem);
+}
+.proof-body h2 {
+  font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+  letter-spacing: -0.045em;
+}
+.proof-body > p,
+.proof-summary p {
+  max-width: 66ch;
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+.proof-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+}
+.proof-step h3 {
+  font-size: 1.08rem;
+  letter-spacing: -0.025em;
+}
+.proof-step dl {
+  margin-block: 0.8rem;
+}
+.proof-step dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 0.65rem;
+  padding-block: 0.48rem;
+  border-bottom: 1px solid var(--line);
+}
+.proof-step dt,
+.proof-step p {
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.proof-step dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.proof-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.15rem;
+  margin-block: 1.3rem 2rem;
+  font-size: 0.9rem;
+}
+.proof-links a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.proof-summary {
+  border-top: 1px solid var(--line);
+  padding-top: 1.2rem;
+}
+.proof-summary .button {
+  margin-top: 0.8rem;
+}
+@media (max-width: 840px) {
+  .proof-steps { grid-template-columns: 1fr; }
+}

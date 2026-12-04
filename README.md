@@ -25,6 +25,12 @@ Knowsta calculates health factor as collateral units × USD price × liquidation
 
 The simulation applies today's entered or imported position to a historical price window. It uses one collateral asset, fixed opening USD debt, and a fixed liquidation threshold. It excludes debt accrual, fees, slippage, and partial liquidation. Coinbase Exchange prices can differ from lender oracle prices. Repayments are simulated in the browser.
 
+## Hedera repayment proof
+
+The [proof walkthrough](https://knowsta.vercel.app/hedera/) follows an authorized repayment from the borrower’s original cap to the contract’s refusal of a second payment. The browser app simulates USD repayment plans. The separate Hedera testnet market uses test credits and an operator-set price. In that market, the borrower authorizes a specific agent and the contract tracks its remaining budget.
+
+The replay existed before kickoff. The event work added the testnet lending contract, the model-assisted repayment agent, and the signed receipt. Reproduce the transaction and cap check using the [Hedera setup instructions](https://github.com/thesithunyein/knowsta/blob/hedera-testnet/hedera/README.md). Review the [confirmed transaction](https://hashscan.io/testnet/transaction/0xbc88be2aca24cdd0d62cf570d4027921f64e6f318e2bbab5c7980dee0ccfd95e) or download the [signed receipt](hedera/repayment.json).
+
 ## Data and privacy
 
 - **Market prices.** Choose ETH/USD, BTC/USD, or SOL/USD on the homepage to see its latest quote, 24-hour change, and seven completed daily closes. In the app, the price preview follows the selected collateral asset and lookback until you run a replay. The homepage quote refreshes about once a minute while the page is visible. [Ticker](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-ticker) · [24-hour statistics](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-stats) · [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles)

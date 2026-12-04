@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Follow Knowsta’s confirmed Hedera testnet repayment and see how the borrower’s spending cap was enforced." />
+    <title>Hedera repayment proof — Knowsta</title>
+    <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
+    <script src="../theme.js?v=1.6.0"></script>
+    <link rel="stylesheet" href="../styles.css?v=1.8.0" />
+    <link rel="stylesheet" href="proof.css" />
+    <script type="module" src="proof.mjs"></script>
+  </head>
+  <body class="docs-page">
+    <a class="skip" href="#proof">Skip to the repayment proof</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../" aria-label="Knowsta home">
+          <img src="../assets/knowsta-mark.png" alt="" width="34" height="34" />Knowsta
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="../app/"><img src="../assets/icons/history.svg" width="16" height="16" alt="" />Replay</a>
+          <a href="./" aria-current="page"><img src="../assets/icons/shield-check.svg" width="16" height="16" alt="" />Proof</a>
+          <a href="../docs/"><img src="../assets/icons/book-open.svg" width="16" height="16" alt="" />Docs</a>
+        </nav>
+        <div class="header-actions">
+          <button class="theme-toggle button small outline" type="button" id="theme-toggle" hidden>Dark</button>
+        </div>
+      </div>
+    </header>
+    <main id="proof">
+      <div class="stage">
+        <div class="wrap docs-header">
+          <div>
+            <h1>Hedera repayment proof</h1>
+            <p>One authorized repayment. One attempt blocked by the borrower’s cap.</p>
+          </div>
+          <a class="button" href="https://hashscan.io/testnet/transaction/0xbc88be2aca24cdd0d62cf570d4027921f64e6f318e2bbab5c7980dee0ccfd95e">View repayment on HashScan</a>
+        </div>
+      </div>
+      <section class="wrap proof-body" aria-labelledby="run-title">
+        <h2 id="run-title">Follow the testnet run</h2>
+        <p>The borrower’s initial authorization and both decisions come from the recorded run on Dec 4, 2026. The market used test credits and a synthetic price.</p>
+        <p id="proof-status" role="status">Loading values from the signed receipt…</p>
+        <noscript><p>Open the signed receipt below to read the transaction values.</p></noscript>
+        <div class="proof-steps" id="proof-steps" hidden>
+          <article class="panel proof-step">
+            <h3>Borrower sets the cap</h3>
+            <dl>
+              <div><dt>Authorized cap</dt><dd data-proof="cap"></dd></div>
+              <div><dt>Repayment trigger</dt><dd data-proof="trigger"></dd></div>
+              <div><dt>Target health factor</dt><dd data-proof="target"></dd></div>
+            </dl>
+            <p>The contract ties the cap to a delegated agent and an expiry.</p>
+          </article>
+          <article class="panel proof-step">
+            <h3>Agent chooses to repay</h3>
+            <dl>
+              <div><dt>Health factor</dt><dd data-proof="health"></dd></div>
+              <div><dt>Confirmed repayment</dt><dd data-proof="paid"></dd></div>
+              <div><dt>Remaining cap</dt><dd data-proof="remaining"></dd></div>
+            </dl>
+            <p>The model chose to repay. The contract recorded the amount and both health factors.</p>
+          </article>
+          <article class="panel proof-step">
+            <h3>Cap blocks a second repayment</h3>
+            <dl>
+              <div><dt>Health after the next price drop</dt><dd data-proof="stressed"></dd></div>
+              <div><dt>Repayment needed</dt><dd data-proof="needed"></dd></div>
+              <div><dt>Cap still available</dt><dd data-proof="available"></dd></div>
+            </dl>
+            <p>The agent refused. A separate read-only contract call returned <code>CapExceeded()</code>.</p>
+          </article>
+        </div>
+        <div class="proof-links" aria-label="Evidence and reproduction">
+          <a href="repayment.json">Signed receipt</a>
+          <a href="https://hashscan.io/testnet/contract/0.0.11726735">Testnet contract</a>
+          <a href="https://hashscan.io/testnet/transaction/0xdbd3425c8c776f43990b3b63f1bf96308b409ca5595da0c5654b023cbfbb7eef">Second price update</a>
+          <a href="https://github.com/thesithunyein/knowsta/blob/hedera-testnet/hedera/README.md#reproduce-on-hedera-testnet">Reproduce the run</a>
+        </div>
+        <section class="proof-summary" aria-labelledby="replay-title">
+          <h2 id="replay-title">Try the cap in a loan replay</h2>
+          <p>Compare different USD caps on an Aave position or a loan you enter yourself. The replay uses historical market prices. On-chain enforcement is shown separately by the Hedera testnet run above.</p>
+          <a class="button outline" href="../app/">Open loan replay</a>
+        </section>
+      </section>
+    </main>
+    <footer class="workspace-footer">
+      <div class="wrap footer-meta">
+        <small>© 2026 Knowsta</small>
+        <a href="../docs/">Replay guide</a>
+      </div>
+    </footer>
+  </body>
+</html>
