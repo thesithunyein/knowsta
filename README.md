@@ -1,104 +1,125 @@
-# Knowsta
+<p align="center">
+  <a href="https://knowsta.vercel.app/"><img src="assets/knowsta-mark.png" width="88" height="88" alt="Knowsta logo" /></a>
+</p>
+<h1 align="center">Knowsta</h1>
+<p align="center">Stress-test a DeFi loan and see what it would cost to fund a repayment.</p>
+<p align="center">
+  <a href="https://knowsta.vercel.app/app/"><img src="https://img.shields.io/badge/Live-Open%20Knowsta-2454dc?style=flat-square" alt="Open Knowsta" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-344054?style=flat-square" alt="MIT license" /></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Report%20privately-08765d?style=flat-square" alt="Security policy and private reporting" /></a>
+</p>
+<p align="center">
+  <a href="https://knowsta.vercel.app/app/">Open the app</a> ·
+  <a href="https://knowsta.vercel.app/docs/">Replay guide</a> ·
+  <a href="https://knowsta.vercel.app/hedera/">Hedera proof</a>
+</p>
 
-Stress-test a DeFi loan against historical BTC, ETH, or SOL prices. Compare doing nothing with up to two one-time repayment plans to see how much each would have spent, when it would have paid, and whether it would have crossed the liquidation threshold.
+## Why Knowsta exists
 
-[Live site](https://knowsta.vercel.app/) · [Open the app](https://knowsta.vercel.app/app/) · [Replay guide](https://knowsta.vercel.app/docs/)
+A lending dashboard tells you how close your loan is to liquidation today. It leaves a harder question for the borrower to work out: if collateral prices fall, when would a repayment help, how much would it take, and what would it cost to fund?
+
+Knowsta is for borrowers managing a collateralized DeFi loan, especially anyone deciding how much to keep available for a repayment. Enter a loan or import a supported Aave V3 position. Compare two repayment policies against the same historical selloff, then get a live Uniswap quote for the WETH needed to buy the USDC equivalent of a modeled repayment.
 
 ## Run a replay
 
-1. Open the [app](https://knowsta.vercel.app/app/). Enter the collateral asset and units, remaining debt in USD, and the lender's liquidation threshold.
-2. If you have a supported Aave position, use **Import from Aave V3** to fill those fields. On Ethereum mainnet the importer supports one WETH collateral reserve and one USDC, USDT, or DAI borrow. Paste a public Ethereum address and select **Read position**. Knowsta reads the collateral, USD debt estimate, and effective liquidation threshold at one Ethereum block. It also displays Aave's health factor at that block.
-3. Set how much you would spend on one repayment and choose 7, 30, or 90 completed UTC days. Use **Replay settings** to select an earlier end date or change the health-factor trigger and target.
-4. Select **Run replay**. Add a second plan to compare a different cap, trigger, or target on the same loan and price history.
-5. Review the daily health chart, repayment and breach dates, and summary for each path. Use **Export CSV** to save the inputs, daily prices, and modeled outcomes.
+1. Open the [loan workspace](https://knowsta.vercel.app/app/). Enter the collateral asset and amount, outstanding USD debt, and lender's liquidation threshold. Manual entry supports BTC, ETH, and SOL.
+2. To import a supported position, select **Import from Aave V3** and enter a public Ethereum address. The import supports one WETH collateral reserve and a single USDC, USDT, or DAI borrow on Ethereum mainnet. It reads the position and Aave health factor at one block.
+3. Set a USD repayment cap and choose 7, 30, or 90 completed UTC days. The market preview follows the selected asset and date range. Use the **Daily close** slider to inspect prices and **Replay settings** to set a custom end date, trigger, or target.
+4. Select **Run replay**. Optionally enable **Compare a second repayment plan**. Check the first breach, modeled payment, and lowest health factor. **Inspect a day** shows the chart values, and **Export CSV** saves the inputs and results.
+5. If a plan has a positive modeled payment, select **Get Uniswap quote**. With two quotable plans, select the plan first. The card shows the USDC target, estimated WETH input, pool fee, and Ethereum block.
 
-Manual entry is available if the import is unsupported or the Ethereum provider is unavailable. The repayment cap is always your input.
+### Reproduce a repayment and quote
 
-## How the replay works
+| Input | Value |
+| --- | --- |
+| Collateral | 2 ETH |
+| Outstanding debt | $2,800 |
+| Liquidation threshold | 82% |
+| Repayment cap | $300 |
+| Price history | 30 days ending Dec 3, 2026 UTC |
+| Default trigger / target | 1.15 / 1.20 |
 
-Knowsta calculates health factor as collateral units × USD price × liquidation threshold ÷ remaining USD debt. A health factor below 1.00 counts as a modeled liquidation breach.
+Set the end date under **Replay settings**. With the recorded Coinbase candles, the replay models a **$164.95** repayment on **Nov 14**. The lowest modeled health factor improves from **0.92 to 0.98**, so the loan still breaches. After the replay, the Uniswap card quotes **164.95 USDC** using current on-chain data. WETH input, pool fee, and block can change between requests.
 
-- The baseline keeps the starting debt. Each repayment plan schedules one repayment when the daily close reaches or falls below its trigger.
-- Repayment is evaluated at the next daily open, provided health is still at least 1.00. It aims for the target health factor within the spending cap. The default trigger is 1.15 and the default target is 1.20.
-- The chart shows each path's daily minimum health factor. A path stops at the first breach. The replay requires a complete run of daily candles and reports a gap if the provider returns incomplete history.
-- If a plan repays and later breaches the threshold, the results estimate what a larger payment on that same day would have needed to be. The explanation shows whether the spending cap was too low or the plan's target led it to repay less than the cap allowed. This estimate uses prices from later in the replay.
+## How it works
 
-The simulation applies today's entered or imported position to a historical price window. It uses one collateral asset, fixed opening USD debt, and a fixed liquidation threshold. It excludes debt accrual, fees, slippage, and partial liquidation. Coinbase Exchange prices can differ from lender oracle prices. Repayments are simulated in the browser.
+- **Historical replay.** Health factor = collateral units × USD price × liquidation threshold ÷ remaining USD debt. The baseline keeps its starting debt. Each plan schedules one repayment after a trigger is reached at the daily close. The next day's opening health must be at least 1.00 for the modeled repayment to occur. The repayment aims for the target within the cap, and the path stops at its first breach. [Replay engine](replay.mjs#L110)
+- **Funding quote.** The browser calls Ethereum mainnet [Uniswap v3 QuoterV2](https://etherscan.io/address/0x61fFE014bA17989E743c5F6cB21bF9697530B21e#code) through `eth_call`. It requests exact USDC output from the direct WETH/USDC fee tiers at a single block and displays the lowest WETH input returned. The quote excludes network gas. The public app is read-only. [Quoter integration](uniswap.mjs#L11) · [Results UI](app.mjs#L322) · [Developer feedback](FEEDBACK.md)
+- **Data boundaries.** Coinbase receives the selected market and dates. PublicNode receives a public address when you request an Aave import and the quote call when you request a Uniswap estimate. Loan inputs and results stay in browser memory. The browser stores the appearance preference locally, and the CSV omits the imported address. [Data and privacy guide](https://knowsta.vercel.app/docs/#privacy)
 
-## Quote a repayment with Uniswap
+The replay uses one collateral asset, fixed opening USD debt, and a fixed liquidation threshold. It excludes interest accrual, fees, slippage, and partial liquidations. Coinbase prices can differ from the lender's oracle. The hindsight estimate in the results uses later prices in the chosen window. The quote targets the USDC equivalent even when the imported debt is in another stablecoin.
 
-Open the [loan workspace](https://knowsta.vercel.app/app/). For a reproducible repayment, enter **2 ETH**, **$2,800 debt**, an **82% liquidation threshold**, a **$300 cap**, and a **30-day** lookback ending **2026-12-03 UTC** under Replay settings. Run the replay, then select **Get Uniswap quote**. The replay amount is historical and the quote uses the latest available Ethereum block.
+## Verify the Hedera testnet run
 
-The Continuity submission extends the pre-kickoff replay tool with a read-only funding quote. It calls the deployed [Uniswap v3 QuoterV2 on Ethereum mainnet](https://etherscan.io/address/0x61fFE014bA17989E743c5F6cB21bF9697530B21e#code) using [exact-output calldata and pool selection](uniswap.mjs#L11). The [result integration](app.mjs#L322) offers the positive repayment amounts from the current replay. The quote estimates the WETH input for a USDC equivalent. It excludes network gas and does not move funds.
+The [Hedera walkthrough](https://knowsta.vercel.app/hedera/) describes a separate testnet market that uses an operator-set price and test credits. A delegated agent repaid **0.04 credits** and raised health from **1.10 to 1.22**. The borrower had authorized **0.06 credits**. When the next repayment needed **0.04** and only **0.02** remained, the agent declined. A read-only contract call returned `CapExceeded()`.
 
-[Uniswap developer feedback](FEEDBACK.md) · [Uniswap Ethereum deployment reference](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments)
+- [Confirmed repayment on HashScan](https://hashscan.io/testnet/transaction/0xbc88be2aca24cdd0d62cf570d4027921f64e6f318e2bbab5c7980dee0ccfd95e) · [Testnet contract](https://hashscan.io/testnet/contract/0.0.11726735)
+- [Signed receipt](hedera/repayment.json) · [Signature verifier](https://github.com/thesithunyein/knowsta/blob/15733f344e28867680accf7c87e83652f4f04d03/hedera/ens/verify.mjs) · [Reproduction steps](https://github.com/thesithunyein/knowsta/blob/15733f344e28867680accf7c87e83652f4f04d03/hedera/README.md#reproduce-on-hedera-testnet)
 
-## Hedera repayment proof
+## Develop and verify
 
-The [proof walkthrough](https://knowsta.vercel.app/hedera/) follows an authorized repayment from the borrower’s original cap to the contract’s refusal of a second payment. The browser app simulates USD repayment plans. The separate Hedera testnet market uses test credits and an operator-set price. In that market, the borrower authorizes a specific agent and the contract tracks its remaining budget.
-
-The replay existed before kickoff. The event work added the testnet lending contract, the model-assisted repayment agent, and the signed receipt. Reproduce the transaction and cap check using the [Hedera setup instructions](https://github.com/thesithunyein/knowsta/blob/hedera-testnet/hedera/README.md). Review the [confirmed transaction](https://hashscan.io/testnet/transaction/0xbc88be2aca24cdd0d62cf570d4027921f64e6f318e2bbab5c7980dee0ccfd95e) or download the [signed receipt](hedera/repayment.json).
-
-## Data and privacy
-
-- **Market prices.** Choose ETH/USD, BTC/USD, or SOL/USD on the homepage to see its latest quote, 24-hour change, and seven completed daily closes. In the app, the price preview follows the selected collateral asset and lookback until you run a replay. The homepage quote refreshes about once a minute while the page is visible. [Ticker](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-ticker) · [24-hour statistics](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-stats) · [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles)
-- **Aave import.** The browser sends the public address to PublicNode's Ethereum RPC when you request an import. Reads use `eth_blockNumber` and `eth_call`. The app requires no account, wallet connection, signing, or API keys. [Aave Pool reference](https://aave.com/docs/aave-v3/smart-contracts/pool) · [Aave Ethereum address book](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Ethereum.sol)
-- **Loan details.** Inputs and results stay in browser memory. Coinbase requests carry market identifiers and, for historical candles, the requested dates. The browser saves the light or dark appearance preference locally. The locally generated CSV includes loan amounts and settings. It omits the imported wallet address.
-
-## Develop locally
-
-Knowsta uses plain HTML, CSS, and JavaScript modules. Run any static HTTP server from the repository root. For example, with Python 3 installed:
+Requires Node.js 22 or newer for tests and any static HTTP server to preview the site. The browser app has no build step. Python 3 is used in this example.
 
 ```sh
 git clone https://github.com/thesithunyein/knowsta.git
 cd knowsta
+node --test
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000/>. Visit `/app/` for the loan workspace and `/docs/` for the replay guide. The pages load directly with no dependency installation or build step. Live market data and Aave import require internet access.
+Open [localhost:8000](http://localhost:8000/) for the homepage, `/app/` for the loan workspace, `/docs/` for the guide, and `/hedera/` for the signed receipt walkthrough. Live data needs internet access.
 
-Run the automated tests with Node.js 22 or newer from the repository root:
+The automated tests cover UTC candle windows, replay rules and caps, plan comparison, Aave response handling, market quote parsing, and Uniswap exact-output calldata and fee-tier selection. For a live check, run the example above, inspect a chart day, request a quote, and confirm the block link appears. Verify file and source links on the published site after a release.
 
-```sh
-node --test
+## Repository structure
+
+```text
+main
+├── index.html             Landing page and live market chart
+├── app/
+│   └── index.html         Loan form, results, and quote panel
+├── docs/
+│   └── index.html         User guide and model limits
+├── hedera/
+│   ├── index.html         Testnet proof walkthrough
+│   ├── proof.css          Walkthrough styles
+│   ├── proof.mjs          Signed receipt display and cap consistency check
+│   └── repayment.json     Agent-signed testnet receipt
+├── app.mjs                Form state, chart, quote UI, and CSV export
+├── replay.mjs             Candle validation and deterministic replay
+├── markets.mjs            Coinbase quotes, history, and chart inspection
+├── aave.mjs               Read-only Aave V3 position import and Ethereum RPC
+├── uniswap.mjs            Exact-output Uniswap v3 quote
+├── aave.test.mjs, markets.test.mjs, replay.test.mjs, uniswap.test.mjs
+├── styles.css, theme.js   Shared UI and appearance preference
+├── assets/                Knowsta artwork, token marks, icons, and local fonts
+├── .nojekyll              GitHub Pages static publishing
+└── README.md, FEEDBACK.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md,
+    SECURITY.md, LICENSE
 ```
 
-The tests cover quote parsing, historical candles and replay calculations, and Aave response handling using fixtures.
+The separate [`hedera-testnet` branch](https://github.com/thesithunyein/knowsta/tree/hedera-testnet/hedera) contains the repayment CLI in `agent.mjs`, the lending contract in `src/`, Foundry tests in `test/`, the signature verifier and tests in `ens/`, and the receipt in `proof/`.
 
-| Path | What it contains |
+### Deploy the static site
+
+The [Vercel production site](https://knowsta.vercel.app/) uses the Build Output API. In a Vercel-linked staging directory, publish the root HTML, CSS, theme script, five runtime modules (`app.mjs`, `aave.mjs`, `markets.mjs`, `replay.mjs`, and `uniswap.mjs`), `app/`, `docs/`, `assets/`, and the four public `hedera/` files listed above into `.vercel/output/static/`. Keep generated chain artifacts and local keystores outside that deployment.
+
+Use a version 3 [Build Output API configuration](https://vercel.com/docs/build-output-api) with redirects from `/app`, `/docs`, and `/hedera` to their trailing-slash URLs, then route each directory URL to its `index.html`. Deploy with `vercel deploy --prebuilt --prod`. The [GitHub Pages mirror](https://thesithunyein.github.io/knowsta/) serves the same relative paths from `main`.
+
+## Agentic Markets Continuity and AI use
+
+| Scope | Evidence |
 | --- | --- |
-| `index.html` | Homepage, market board, workflow, and FAQ |
-| `app/index.html`, `app.mjs` | Loan form, comparison chart, and CSV export |
-| `docs/index.html` | User guide, inputs, results, and data limits |
-| `replay.mjs` | Candle validation, repayment simulation, and comparison |
-| `aave.mjs` | Read-only Aave position import |
-| `markets.mjs` | Coinbase quotes and price charts for the homepage and app |
-| `styles.css`, `theme.js`, `assets/` | Shared design, appearance switch, local fonts, icons, and illustrations |
+| Before kickoff | The [pre-kickoff commit](https://github.com/thesithunyein/knowsta/commit/1896a4d93cfd9198b47e6a8c56391f52f2514a86) already contains the historical loan replay, configurable caps, and replay controls. |
+| During the event | Added the [Uniswap funding quote](https://github.com/thesithunyein/knowsta/commit/c45da2bf0f208c8aca001dea46f7fd637d14476b), the Aave import, two-policy comparison, chart inspection, and the separate [Hedera testnet work](https://github.com/thesithunyein/knowsta/commit/15733f344e28867680accf7c87e83652f4f04d03). |
+| Project direction | Sithu Nyein set the borrower workflow and prize scope, provided the visual references and interface feedback, and handled testnet funding and track clarification. |
 
-## Deploy
+Codex assisted with implementation, testing, and documentation. This included the replay and chart UI in `app.mjs`, `markets.mjs`, and the HTML/CSS pages, the Aave and Uniswap adapters and tests, and the Hedera agent, contract tests, and proof walkthrough. The public browser replay uses deterministic calculations. The separate testnet CLI used a local SmolLM2 model to choose **REPAY** or **WAIT** within the program's action and spending constraints. See the [ETHGlobal attribution guidance](https://ethglobal.com/events/agenticmarkets/info/details).
 
-**Vercel production.** The [production site](https://knowsta.vercel.app/) uses a prebuilt static deployment. In a Vercel-linked staging directory, copy `index.html`, `styles.css`, `theme.js`, the four runtime `.mjs` files, and the `app/`, `docs/`, and `assets/` directories into `.vercel/output/static/`. Write this routing configuration to `.vercel/output/config.json`. [Vercel Build Output API](https://vercel.com/docs/build-output-api)
+## Project policies and license
 
-```json
-{
-  "version": 3,
-  "routes": [
-    { "src": "^/app$", "status": 308, "headers": { "Location": "/app/" } },
-    { "src": "^/docs$", "status": 308, "headers": { "Location": "/docs/" } },
-    { "src": "^/$", "dest": "/index.html" },
-    { "src": "^/app/$", "dest": "/app/index.html" },
-    { "src": "^/docs/$", "dest": "/docs/index.html" },
-    { "handle": "filesystem" }
-  ]
-}
-```
+[Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Report a vulnerability privately](https://github.com/thesithunyein/knowsta/security/advisories/new)
 
-From the staging directory, run `vercel deploy --prebuilt --prod` with the Vercel CLI. The trailing slashes keep relative asset links working on the app and docs routes.
+Knowsta's original code and documentation on `main` use the [MIT License](LICENSE). Third-party assets retain their own terms. The separate Hedera contract's source carries its own SPDX notice on `hedera-testnet`.
 
-**GitHub Pages.** The [Pages mirror](https://thesithunyein.github.io/knowsta/) serves the root of `main` with `.nojekyll`. Relative paths let it run under the repository URL.
-
-For website releases, update the versions in any changed CSS, script, or module URLs so cached assets match the new markup. Verify the homepage, app, and docs on the deployed host.
-
-## Design credits
-
-Knowsta uses a black K logo, a paper grid background, and self-hosted Geist typography. The [Geist font license](assets/fonts/geist-OFL.txt) is included. Local interface icons are from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0/icons) under its [included license](assets/icons/LICENSE). The market icons use published artwork from [Ethereum](https://eth.tkn.eth.limo/assets/), [Bitcoin Design](https://bitcoin.design/guide/getting-started/visual-language/), and [Solana](https://github.com/solana-foundation/solana-com/blob/main/apps/media/public/uploads/authors/solanaLogoMark.svg). The [Althor template](https://templates.webflow.com/html/althor-website-template) supplies the linked cloud, database, cube, and lightning illustrations.
+The site uses self-hosted [Geist](assets/fonts/geist-OFL.txt) and [Lucide 0.468.0](assets/icons/LICENSE). The asset marks come from [Ethereum](https://eth.tkn.eth.limo/assets/), [Bitcoin Design](https://bitcoin.design/guide/getting-started/visual-language/), and the [Solana Foundation](https://github.com/solana-foundation/solana-com/blob/main/apps/media/public/uploads/authors/solanaLogoMark.svg).
