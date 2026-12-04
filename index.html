@@ -11,7 +11,7 @@
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/knowsta-mark.png" type="image/png" />
     <script src="theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="styles.css?v=1.8.0" />
+    <link rel="stylesheet" href="styles.css?v=1.9.1" />
     <script type="module" src="markets.mjs?v=1.8.0"></script>
   </head>
   <body class="home-page">
@@ -89,6 +89,20 @@
             </div>
             <noscript><p>Enable JavaScript to load market prices.</p></noscript>
           </section>
+        </div>
+      </section>
+      <section class="why wrap" id="why" aria-labelledby="why-title">
+        <div>
+          <h2 id="why-title">Why Knowsta?</h2>
+          <p>A health factor tells you where your loan stands today. The hard
+            question is how much you’d need to repay if collateral prices fell.</p>
+        </div>
+        <div class="why-answer">
+          <h3>Find out before the next selloff.</h3>
+          <p>Replay a past drop with your loan and compare two repayment
+            budgets. If a plan would repay, get a live Uniswap quote for the
+            WETH it would take to buy the equivalent USDC.</p>
+          <a class="docs-link" href="app/#replay">Stress-test your loan <span aria-hidden="true">↗</span></a>
         </div>
       </section>
       <section class="flow wrap" id="how-it-works" aria-labelledby="flow-title">
@@ -218,6 +232,7 @@
             <h2>Product</h2>
             <a href="#replay">Markets</a>
             <a href="app/#replay">Loan replay</a>
+            <a href="#why">Why Knowsta?</a>
             <a href="#method">FAQ</a>
           </nav>
           <nav class="footer-group" aria-label="Resource links">
