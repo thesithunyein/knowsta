@@ -136,6 +136,8 @@ function mountPriceChart(panel) {
 
     if (changed) {
       plot.replaceChildren();
+      plot.setAttribute("aria-busy", "true");
+      status.dataset.state = "loading";
       status.hidden = false;
       status.textContent = "Loading daily closes…";
       rangeLabel.textContent = `${days} completed UTC days · Coinbase Exchange`;
@@ -144,16 +146,20 @@ function mountPriceChart(panel) {
     }
     if (livePrice) {
       if (changed) {
-        livePrice.textContent = "—";
+        livePrice.textContent = "";
+        livePrice.setAttribute("data-loading", "");
         liveChange.textContent = "";
       }
       lastQuote = now;
       getQuote(asset).then((quote) => {
         if (version !== request) return;
+        livePrice.removeAttribute("data-loading");
         livePrice.textContent = usd.format(quote.price);
         liveChange.textContent = quote.change === null ? "" : `24h ${percent.format(quote.change)}`;
       }).catch(() => {
-        if (version === request) liveChange.textContent = "Live quote unavailable";
+        if (version !== request) return;
+        livePrice.removeAttribute("data-loading");
+        liveChange.textContent = "Live quote unavailable";
       });
     }
 
@@ -170,9 +176,12 @@ function mountPriceChart(panel) {
       const candles = await pending;
       if (version !== request) return;
       plot.innerHTML = drawPrices(asset, candles, loan ? 224 : 152);
+      plot.setAttribute("aria-busy", "false");
       status.hidden = true;
     } catch {
       if (version !== request) return;
+      plot.setAttribute("aria-busy", "false");
+      status.dataset.state = "error";
       status.textContent = "Price history unavailable.";
       const retry = document.createElement("button");
       retry.type = "button";

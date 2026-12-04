@@ -11,9 +11,9 @@
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
     <script src="../theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="../styles.css?v=1.10.1" />
+    <link rel="stylesheet" href="../styles.css?v=1.10.2" />
     <script type="module" src="../app.mjs?v=1.6.0"></script>
-    <script type="module" src="../markets.mjs?v=1.8.0"></script>
+    <script type="module" src="../markets.mjs?v=1.9.1"></script>
   </head>
   <body class="app-page">
     <a class="skip" href="#replay">Skip to the replay</a>
@@ -322,8 +322,10 @@
                     <span data-price-title>ETH/USD price history</span>
                   </h3>
                 </div>
-                <div class="price-chart" data-price-plot></div>
-                <p class="chart-loading" data-chart-status role="status">Loading daily closes…</p>
+                <div class="chart-frame">
+                  <div class="price-chart" data-price-plot aria-busy="true"></div>
+                  <p class="chart-status" data-chart-status data-state="loading" role="status">Loading daily closes…</p>
+                </div>
                 <div class="price-panel-footer">
                   <p data-chart-range>Completed UTC days · Coinbase Exchange</p>
                   <a class="market-link" href="../docs/#results">Reading results</a>
