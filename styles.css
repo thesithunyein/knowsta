@@ -180,6 +180,12 @@ section[id] {
 }
 .brand img {
   flex: none;
+  filter: contrast(1.15);
+  mix-blend-mode: screen;
+}
+:root[data-theme="light"] .brand img {
+  filter: contrast(1.15) invert(1);
+  mix-blend-mode: multiply;
 }
 .header-inner nav {
   display: flex;
