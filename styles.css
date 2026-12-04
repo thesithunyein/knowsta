@@ -25,7 +25,7 @@
 }
 :root {
   color-scheme: light;
-  --paper: #f5f5f3;
+  --paper: #fbf9f7;
   --footer: #eaeae8;
   --panel: #fafafa;
   --ink: #161616;
@@ -55,7 +55,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--paper);
+  background: var(--paper) url("assets/paper-grid.png") 132px 55px repeat;
   color: var(--ink);
   font: 1rem/1.55 var(--sans);
 }

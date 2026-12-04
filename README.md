@@ -87,4 +87,4 @@ For website releases, update the versions in any changed CSS, script, or module 
 
 ## Design credits
 
-Knowsta uses original SVG brand artwork and the self-hosted Geist, Halant, and Libre Caslon Text typefaces. Font licenses live in [assets/fonts](assets/fonts/). Local interface icons are from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0/icons) under its [included license](assets/icons/LICENSE). The [Althor template](https://templates.webflow.com/html/althor-website-template) informed the typography and supplies the linked cloud, database, cube, and lightning illustrations.
+Knowsta uses a black K logo, a paper grid background, an original SVG relief illustration, and the self-hosted Geist, Halant, and Libre Caslon Text typefaces. Font licenses live in [assets/fonts](assets/fonts/). Local interface icons are from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0/icons) under its [included license](assets/icons/LICENSE). The [Althor template](https://templates.webflow.com/html/althor-website-template) informed the typography and supplies the linked cloud, database, cube, and lightning illustrations.
