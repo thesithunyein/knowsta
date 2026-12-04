@@ -215,20 +215,19 @@ function mountPriceChart(panel) {
 
 if (typeof document !== "undefined") {
   document.querySelectorAll("[data-price-chart]").forEach(mountPriceChart);
-  const flow = document.getElementById("replay-flow");
+  const steps = document.querySelectorAll("#replay-flow > li");
   if (
-    flow &&
+    steps.length &&
     "IntersectionObserver" in window &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        flow.classList.add("flow-active");
-        observer.disconnect();
-      },
-      { threshold: 0.3 },
-    );
-    observer.observe(flow);
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("flow-active");
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.25 });
+    steps.forEach((step) => observer.observe(step));
   }
 }

@@ -11,8 +11,8 @@
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/knowsta-mark.png" type="image/png" />
     <script src="theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="styles.css?v=1.9.1" />
-    <script type="module" src="markets.mjs?v=1.8.0"></script>
+    <link rel="stylesheet" href="styles.css?v=1.10.0" />
+    <script type="module" src="markets.mjs?v=1.9.0"></script>
   </head>
   <body class="home-page">
     <a class="skip" href="#replay">Skip to the markets</a>
@@ -120,54 +120,56 @@
         </div>
         <ol class="flow-grid" id="replay-flow">
           <li>
-            <span class="flow-art"
-              ><img
-                src="assets/icons/shield-check.svg"
-                alt=""
-
-                width="34"
-                height="34"
-            /></span>
-            <h3>Enter your loan</h3>
-            <p>
-              Import a supported Aave position or enter the numbers from your
-              lender.
-            </p>
+            <div class="flow-step-head">
+              <span class="flow-icon"><img src="assets/icons/wallet.svg" width="21" height="21" alt="" /></span>
+              <h3>Set up your loan</h3>
+            </div>
+            <div class="flow-visual" aria-hidden="true">
+              <svg viewBox="0 0 280 144" width="280" height="144" focusable="false">
+                <rect class="flow-shape" x="58" y="22" width="164" height="100" rx="10" />
+                <path class="flow-guide" d="M58 46h164 M76 67h39 M76 90h27" />
+                <circle class="flow-dot" cx="74" cy="34" r="2.5" />
+                <circle class="flow-dot" cx="84" cy="34" r="2.5" />
+                <rect class="flow-accent-fill" x="132" y="58" width="71" height="16" rx="4" />
+                <rect class="flow-wash" x="132" y="82" width="71" height="16" rx="4" />
+                <path class="flow-trace" pathLength="1" d="M147 66h39 M147 90h25" />
+              </svg>
+            </div>
+            <p>Import a supported Aave position or enter your collateral, debt, and repayment cap.</p>
           </li>
           <li>
-            <span class="flow-art"
-              ><img
-                src="assets/icons/calendar-range.svg"
-                alt=""
-
-                width="34"
-                height="34"
-            /></span>
-            <h3>Pick the dates</h3>
-            <p>Choose 7, 30 or 90 days of Coinbase prices.</p>
+            <div class="flow-step-head">
+              <span class="flow-icon"><img src="assets/icons/chart-line.svg" width="21" height="21" alt="" /></span>
+              <h3>Compare repayment plans</h3>
+            </div>
+            <div class="flow-visual" aria-hidden="true">
+              <svg viewBox="0 0 280 144" width="280" height="144" focusable="false">
+                <rect class="flow-shape" x="44" y="22" width="192" height="100" rx="10" />
+                <path class="flow-guide" d="M63 48h154 M63 69h154 M63 90h154" />
+                <path class="flow-threshold" d="M63 90h154" />
+                <path class="flow-muted-line" d="M63 51l33 6 27 17 24-9 30 27 40 13" />
+                <path class="flow-trace" pathLength="1" d="M63 51l33 6 27 17 24-27 30 12 40 9" />
+                <circle class="flow-dot" cx="217" cy="68" r="4" />
+              </svg>
+            </div>
+            <p>Replay a selloff with real prices and see how different budgets affect liquidation risk.</p>
           </li>
           <li>
-            <span class="flow-art"
-              ><img
-                src="assets/icons/sliders-horizontal.svg"
-                alt=""
-
-                width="34"
-                height="34"
-            /></span>
-            <h3>Try two repayment plans</h3>
-            <p>Compare the same selloff with two budgets or triggers.</p>
-          </li>
-          <li>
-            <span class="flow-art"
-              ><img
-                src="assets/icons/file-chart-column-increasing.svg"
-                alt=""
-                width="34"
-                height="34"
-            /></span>
-            <h3>Check where they fail</h3>
-            <p>See when each plan would have repaid or hit liquidation.</p>
+            <div class="flow-step-head">
+              <span class="flow-icon"><img src="assets/icons/arrow-left-right.svg" width="21" height="21" alt="" /></span>
+              <h3>Get a funding quote</h3>
+            </div>
+            <div class="flow-visual" aria-hidden="true">
+              <svg viewBox="0 0 280 144" width="280" height="144" focusable="false">
+                <rect class="flow-shape" x="44" y="34" width="76" height="76" rx="10" />
+                <rect class="flow-accent-fill" x="160" y="34" width="76" height="76" rx="10" />
+                <path class="flow-muted-line" d="m82 53-11 19 11 7 11-7-11-19Zm-11 24 11 14 11-14" />
+                <path class="flow-trace" pathLength="1" d="M126 72h27m-6-6 6 6-6 6" />
+                <circle class="flow-muted-line" cx="198" cy="72" r="19" />
+                <path class="flow-trace" pathLength="1" d="M205 63h-10a4 4 0 0 0 0 8h6a4 4 0 0 1 0 8h-10m7-20v24" />
+              </svg>
+            </div>
+            <p>Use a live Uniswap quote to estimate how much WETH would buy the USDC needed.</p>
           </li>
         </ol>
       </section>
