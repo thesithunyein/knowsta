@@ -4,11 +4,15 @@ const COINBASE = "https://api.exchange.coinbase.com/products/";
 const REFRESH = 60_000;
 const REQUEST_TIMEOUT = 10_000;
 const CHART_DAYS = 7;
-const MARKETS = [
-  ["ETH", "Ethereum"],
-  ["BTC", "Bitcoin"],
-  ["SOL", "Solana"],
-];
+const MARKETS = new Set(["ETH", "BTC", "SOL"]);
+const dayLabel = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  month: "short",
+  day: "numeric",
+});
+const axisPrice = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -19,14 +23,6 @@ const percent = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   signDisplay: "exceptZero",
 });
-const utcTime = new Intl.DateTimeFormat("en-US", {
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  timeZone: "UTC",
-  hourCycle: "h23",
-});
-
 export function quoteFrom(ticker, stats) {
   const price = Number(ticker.price);
   const time = Date.parse(ticker.time);
@@ -61,118 +57,156 @@ async function getQuote(asset) {
   );
 }
 
-async function getCloses(asset, range) {
+async function getCandles(asset, range) {
   const query = new URLSearchParams({
     granularity: 86400,
     start: new Date(range.start).toISOString(),
     end: new Date(range.end).toISOString(),
   });
-  return parseCandles(await get(`${asset}-USD/candles?${query}`), range).map(
-    (candle) => candle.close,
-  );
+  return parseCandles(await get(`${asset}-USD/candles?${query}`), range);
 }
 
-function sparkline(closes) {
-  const min = Math.min(...closes);
-  const span = Math.max(...closes) - min;
-  const y = (price) => (span > 0 ? 34 - ((price - min) / span) * 30 : 19);
-  const coordinates = closes.map((price, index) => [
-    3 + (index * 134) / (closes.length - 1),
-    y(price),
-  ]);
-  const path = coordinates
-    .map(
-      ([x, vertical], index) =>
-        `${index ? "L" : "M"}${x.toFixed(2)} ${vertical.toFixed(2)}`,
-    )
-    .join(" ");
-  return `<svg viewBox="0 0 140 38" role="img" aria-label="Seven completed daily closes, ${usd.format(closes[0])} to ${usd.format(closes.at(-1))}"><path d="M3 34H137" stroke="var(--line)" stroke-dasharray="3 4"/><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="137" cy="${y(closes.at(-1)).toFixed(2)}" r="2.4" fill="currentColor"/></svg>`;
+function drawPrices(asset, candles) {
+  const closes = candles.map(({ close }) => close);
+  const low = Math.min(...closes);
+  const high = Math.max(...closes);
+  const padding = Math.max((high - low) * 0.15, low * 0.001);
+  const lower = low - padding;
+  const upper = high + padding;
+  const start = 78;
+  const end = 468;
+  const top = 15;
+  const bottom = 128;
+  const x = (index) => start + index * (end - start) / (candles.length - 1);
+  const y = (price) => bottom - (price - lower) / (upper - lower) * (bottom - top);
+  const path = closes.map((price, index) =>
+    `${index ? "L" : "M"}${x(index).toFixed(2)} ${y(price).toFixed(2)}`
+  ).join(" ");
+  const guides = [upper, (upper + lower) / 2, lower].map((price) => {
+    const at = y(price);
+    return `<path d="M${start} ${at}H${end}" class="price-guide"/><text x="70" y="${at + 4}" text-anchor="end">$${axisPrice.format(price)}</text>`;
+  }).join("");
+  const firstDay = dayLabel.format(candles[0].time);
+  const lastDay = dayLabel.format(candles.at(-1).time);
+  return `<svg viewBox="0 0 480 152" role="img" aria-label="${asset}/USD daily closes from ${firstDay} to ${lastDay}, ${usd.format(closes[0])} to ${usd.format(closes.at(-1))}">
+    ${guides}
+    <path d="${path} L${end} ${bottom}H${start}Z" class="price-area"/>
+    <path d="${path}" class="price-line"/>
+    <circle cx="${end}" cy="${y(closes.at(-1))}" r="3.5" class="price-end"/>
+    <text x="${start}" y="149">${firstDay}</text>
+    <text x="${end}" y="149" text-anchor="end">${lastDay}</text>
+  </svg>`;
 }
 
-function mountMarkets(element) {
-  const appPath = element.dataset.appPath;
-  const withCharts = element.hasAttribute("data-sparklines");
-  const grid = element.querySelector(".market-grid");
-  const clock = element.querySelector(".market-clock");
-  const state = new Map();
-  grid.innerHTML = MARKETS.map(
-    ([asset, label]) => `
-    <article class="market-card" data-asset="${asset}">
-      <p class="market-symbol"><span>${label}</span><span>${asset}/USD</span></p>
-      <p class="market-price">—</p>
-      <div class="market-details"><span class="market-change">24h —</span>${withCharts ? '<span class="market-history">7 daily closes</span>' : ""}</div>
-      ${withCharts ? '<div class="market-spark"></div>' : ""}
-      ${appPath ? `<a class="market-link" href="${appPath}?asset=${asset}#replay">Replay ${asset}</a>` : ""}
-    </article>`,
-  ).join("");
+function mountPriceChart(panel) {
+  const plot = panel.querySelector("[data-price-plot]");
+  const status = panel.querySelector("[data-chart-status]");
+  const rangeLabel = panel.querySelector("[data-chart-range]");
+  const livePrice = panel.querySelector("[data-market-price]");
+  const liveChange = panel.querySelector("[data-market-change]");
+  const picker = panel.querySelector(".market-picker");
+  const replayLink = panel.querySelector("[data-market-replay]");
+  const title = panel.querySelector("[data-price-title]");
+  const loan = panel.hasAttribute("data-follow-loan") ? document.getElementById("loan-form") : null;
+  const assetField = loan?.elements.namedItem("asset");
+  const history = new Map();
+  let chosen = "ETH";
+  let request = 0;
+  let shownKey = "";
+  let lastQuote = 0;
 
-  let attemptedAt = 0;
-  let pending = false;
+  async function refresh(forceQuote = false) {
+    if (panel.hidden) return;
+    const asset = assetField?.value ?? chosen;
+    if (!MARKETS.has(asset)) return;
+    const now = Date.now();
+    const range = priceWindow(CHART_DAYS, now);
+    const key = `${asset}:${range.end}`;
+    const changed = key !== shownKey;
+    if (!changed && (!forceQuote || now - lastQuote < REFRESH)) return;
+    const version = ++request;
+    shownKey = key;
 
-  async function refresh() {
-    if (pending || document.hidden || Date.now() - attemptedAt < REFRESH)
-      return;
-    pending = true;
-    attemptedAt = Date.now();
-    const range = priceWindow(CHART_DAYS, attemptedAt);
-    const finished = await Promise.all(
-      MARKETS.map(async ([asset]) => {
-        const card = grid.querySelector(`[data-asset="${asset}"]`);
-        const old = state.get(asset) ?? {};
-        const needsHistory = withCharts && old.candleEnd !== range.end;
-        const [quote, closes] = await Promise.allSettled([
-          getQuote(asset),
-          needsHistory ? getCloses(asset, range) : null,
-        ]);
-        if (quote.status === "fulfilled") {
-          const { price, time, change } = quote.value;
-          card.querySelector(".market-price").textContent = usd.format(price);
-          card.querySelector(".market-change").textContent =
-            change === null
-              ? "24h unavailable"
-              : `24h ${percent.format(change)}`;
-          old.quote = quote.value;
-          card.title = `Last trade at ${utcTime.format(time)} UTC`;
-        } else if (old.quote) {
-          card.querySelector(".market-change").textContent = "Quote delayed";
-        } else {
-          card.querySelector(".market-change").textContent =
-            "Quote unavailable";
-        }
+    if (changed) {
+      plot.replaceChildren();
+      status.hidden = false;
+      status.textContent = "Loading daily closes…";
+      rangeLabel.textContent = "7 completed UTC days · Coinbase Exchange";
+      if (title) title.textContent = `${asset}/USD price history`;
+    }
+    if (livePrice) {
+      if (changed) {
+        livePrice.textContent = "—";
+        liveChange.textContent = "";
+      }
+      lastQuote = now;
+      getQuote(asset).then((quote) => {
+        if (version !== request) return;
+        livePrice.textContent = usd.format(quote.price);
+        liveChange.textContent = quote.change === null ? "" : `24h ${percent.format(quote.change)}`;
+      }).catch(() => {
+        if (version === request) liveChange.textContent = "Live quote unavailable";
+      });
+    }
 
-        if (needsHistory && closes.status === "fulfilled") {
-          card.querySelector(".market-spark").innerHTML = sparkline(
-            closes.value,
-          );
-          card.querySelector(".market-history").textContent = "7 daily closes";
-          old.candleEnd = range.end;
-        } else if (needsHistory) {
-          card.querySelector(".market-spark").replaceChildren();
-          card.querySelector(".market-history").textContent =
-            "History unavailable";
-        }
-        state.set(asset, old);
-        return quote.status === "fulfilled";
-      }),
-    );
-    const live = finished.filter(Boolean).length;
-    element.dataset.feedState = live === MARKETS.length ? "ready" : "delayed";
-    clock.textContent =
-      live === MARKETS.length
-        ? `Updated ${utcTime.format(Date.now())} UTC`
-        : live > 0
-          ? "Some quotes are delayed"
-          : "Prices unavailable · Retrying automatically";
-    pending = false;
+    if (!changed && plot.firstChild) return;
+    let pending = history.get(key);
+    if (!pending) {
+      pending = getCandles(asset, range).catch((error) => {
+        history.delete(key);
+        throw error;
+      });
+      history.set(key, pending);
+    }
+    try {
+      const candles = await pending;
+      if (version !== request) return;
+      plot.innerHTML = drawPrices(asset, candles);
+      status.hidden = true;
+    } catch {
+      if (version !== request) return;
+      status.textContent = "Price history unavailable.";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "chart-retry";
+      retry.textContent = "Try again";
+      retry.addEventListener("click", () => {
+        shownKey = "";
+        refresh();
+      });
+      status.append(" ", retry);
+    }
   }
 
-  refresh();
-  setInterval(refresh, REFRESH);
-  document.addEventListener("visibilitychange", refresh);
+  picker?.addEventListener("click", ({ target }) => {
+    const button = target.closest("button[data-market-asset]");
+    if (!button || button.dataset.marketAsset === chosen) return;
+    chosen = button.dataset.marketAsset;
+    picker.querySelectorAll("button").forEach((item) => {
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+    const destination = new URL(replayLink.href);
+    destination.searchParams.set("asset", chosen);
+    replayLink.href = destination;
+    replayLink.firstChild.textContent = `Replay ${chosen} `;
+    refresh();
+  });
+  if (loan) {
+    loan.addEventListener("input", () => refresh());
+    document.addEventListener("DOMContentLoaded", () => refresh(), { once: true });
+  } else {
+    refresh();
+    setInterval(() => {
+      if (!document.hidden) refresh(true);
+    }, REFRESH);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refresh(true);
+    });
+  }
 }
 
 if (typeof document !== "undefined") {
-  document.querySelectorAll("[data-market]").forEach(mountMarkets);
+  document.querySelectorAll("[data-price-chart]").forEach(mountPriceChart);
   const flow = document.getElementById("replay-flow");
   if (
     flow &&

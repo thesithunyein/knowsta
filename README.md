@@ -27,7 +27,7 @@ The simulation applies today's entered or imported position to a historical pric
 
 ## Data and privacy
 
-- **Market prices.** The homepage shows ETH/USD, BTC/USD, and SOL/USD quotes, 24-hour changes, and charts of the last seven completed daily closes. The app shows the same quotes in a compact market bar. Quotes refresh about once a minute while the page is visible. The replay uses completed daily candles. [Ticker](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-ticker) · [24-hour statistics](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-stats) · [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles)
+- **Market prices.** Choose ETH/USD, BTC/USD, or SOL/USD on the homepage to see its latest quote, 24-hour change, and seven completed daily closes. In the app, the price preview follows the selected collateral asset until you run a replay. The homepage quote refreshes about once a minute while the page is visible. [Ticker](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-ticker) · [24-hour statistics](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-stats) · [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles)
 - **Aave import.** The browser sends the public address to PublicNode's Ethereum RPC when you request an import. Reads use `eth_blockNumber` and `eth_call`. The app requires no account, wallet connection, signing, or API keys. [Aave Pool reference](https://aave.com/docs/aave-v3/smart-contracts/pool) · [Aave Ethereum address book](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Ethereum.sol)
 - **Loan details.** Inputs and results stay in browser memory. Coinbase requests carry market identifiers and, for historical candles, the requested dates. The browser saves the light or dark appearance preference locally. The locally generated CSV includes loan amounts and settings. It omits the imported wallet address.
 
@@ -58,7 +58,7 @@ The tests cover quote parsing, historical candles and replay calculations, and A
 | `docs/index.html` | User guide, inputs, results, and data limits |
 | `replay.mjs` | Candle validation, repayment simulation, and comparison |
 | `aave.mjs` | Read-only Aave position import |
-| `markets.mjs` | Coinbase quotes and homepage price charts |
+| `markets.mjs` | Coinbase quotes and price charts for the homepage and app |
 | `styles.css`, `theme.js`, `assets/` | Shared design, appearance switch, local fonts, icons, and illustrations |
 
 ## Deploy
@@ -87,4 +87,4 @@ For website releases, update the versions in any changed CSS, script, or module 
 
 ## Design credits
 
-Knowsta uses a black K logo, a paper grid background, an original SVG relief illustration, and self-hosted Geist typography. The [Geist font license](assets/fonts/geist-OFL.txt) is included. Local interface icons are from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0/icons) under its [included license](assets/icons/LICENSE). The [Althor template](https://templates.webflow.com/html/althor-website-template) supplies the linked cloud, database, cube, and lightning illustrations.
+Knowsta uses a black K logo, a paper grid background, and self-hosted Geist typography. The [Geist font license](assets/fonts/geist-OFL.txt) is included. Local interface icons are from [Lucide 0.468.0](https://github.com/lucide-icons/lucide/tree/0.468.0/icons) under its [included license](assets/icons/LICENSE). The [Althor template](https://templates.webflow.com/html/althor-website-template) supplies the linked cloud, database, cube, and lightning illustrations.

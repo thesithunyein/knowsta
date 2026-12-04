@@ -11,8 +11,8 @@
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/knowsta-mark.png" type="image/png" />
     <script src="theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="styles.css?v=1.6.0" />
-    <script type="module" src="markets.mjs?v=1.4.0"></script>
+    <link rel="stylesheet" href="styles.css?v=1.7.0" />
+    <script type="module" src="markets.mjs?v=1.7.0"></script>
   </head>
   <body class="home-page">
     <a class="skip" href="#replay">Skip to the markets</a>
@@ -62,44 +62,28 @@
               <a class="button outline" href="#how-it-works">How it works</a>
             </div>
           </div>
-          <div class="hero-visual" aria-hidden="true">
-            <img
-              src="assets/replay-illustration.svg"
-              alt=""
-              width="600"
-              height="410"
-              fetchpriority="high"
-            />
-          </div>
+          <section class="price-panel market-panel" id="replay" aria-labelledby="market-title" data-price-chart>
+            <div class="price-panel-heading">
+              <h2 id="market-title">Markets</h2>
+              <div class="market-picker" role="group" aria-label="Market asset">
+                <button type="button" data-market-asset="ETH" aria-pressed="true">ETH</button>
+                <button type="button" data-market-asset="BTC" aria-pressed="false">BTC</button>
+                <button type="button" data-market-asset="SOL" aria-pressed="false">SOL</button>
+              </div>
+            </div>
+            <div class="market-quote">
+              <span class="market-price" data-market-price>—</span>
+              <span class="market-change" data-market-change></span>
+            </div>
+            <div class="price-chart" data-price-plot></div>
+            <p class="chart-loading" data-chart-status role="status">Loading daily closes…</p>
+            <div class="price-panel-footer">
+              <p data-chart-range>7 completed UTC days · Coinbase Exchange</p>
+              <a class="market-link" data-market-replay href="app/?asset=ETH#replay">Replay ETH <span aria-hidden="true">↗</span></a>
+            </div>
+            <noscript><p>Enable JavaScript to load market prices.</p></noscript>
+          </section>
         </div>
-      </section>
-
-      <section
-        class="markets wrap"
-        id="replay"
-        aria-labelledby="market-title"
-        data-market
-        data-sparklines
-        data-app-path="app/"
-      >
-        <div class="section-head">
-          <div>
-            <p class="market-kicker market-source-label">
-              <img
-                src="assets/icons/chart-no-axes-combined.svg"
-                alt=""
-                width="18"
-                height="18"
-
-              />
-              Coinbase Exchange
-            </p>
-            <h2 id="market-title">Live markets.</h2>
-          </div>
-          <p class="market-clock">Loading prices…</p>
-        </div>
-        <div class="market-grid"></div>
-        <noscript><p>Enable JavaScript to view market prices.</p></noscript>
       </section>
       <section class="flow wrap" id="how-it-works" aria-labelledby="flow-title">
         <div class="section-head">

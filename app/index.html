@@ -11,9 +11,9 @@
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
     <script src="../theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="../styles.css?v=1.6.0" />
+    <link rel="stylesheet" href="../styles.css?v=1.7.0" />
     <script type="module" src="../app.mjs?v=1.4.0"></script>
-    <script type="module" src="../markets.mjs?v=1.4.0"></script>
+    <script type="module" src="../markets.mjs?v=1.7.0"></script>
   </head>
   <body class="app-page">
     <a class="skip" href="#replay">Skip to the replay</a>
@@ -42,7 +42,6 @@
           </a>
         </nav>
         <div class="header-actions">
-          <a class="button small outline" href="../docs/">Replay guide</a>
           <button class="theme-toggle button small outline" type="button" id="theme-toggle" hidden>
             Dark
           </button>
@@ -50,36 +49,9 @@
       </div>
     </header>
     <main class="app-main">
-      <div class="stage app-masthead">
-        <div class="wrap app-stage">
-          <div class="app-intro">
-            <h1>Loan stress test</h1>
-            <p>
-              Compare repayment plans on the same price history.
-            </p>
-          </div>
-          <section
-            class="markets app-markets"
-            aria-labelledby="app-market-title"
-            data-market
-          >
-            <div class="section-head">
-              <h2 class="market-source-label" id="app-market-title">
-                <img
-                  src="../assets/icons/chart-no-axes-combined.svg"
-                  alt=""
-                  width="20"
-                  height="20"
-
-                />
-                Market prices
-              </h2>
-              <p class="market-clock">Loading prices…</p>
-            </div>
-            <div class="market-grid"></div>
-            <noscript><p>Enable JavaScript to view market prices.</p></noscript>
-          </section>
-        </div>
+      <div class="wrap app-intro">
+        <h1>Loan stress test</h1>
+        <p>Compare repayment plans on the same price history.</p>
       </div>
       <section class="workspace" id="replay" aria-label="Loan replay workspace">
         <div class="wrap">
@@ -336,19 +308,24 @@
                 <div>
                   <h2 id="results-title">Replay results</h2>
                   <p class="subtle" id="result-context">
-                    Historical simulation
+                    Run a replay to compare your plans.
                   </p>
                 </div>
                 <button type="button" class="text-button" id="export" hidden>
                   Export CSV
                 </button>
               </div>
-              <div class="empty" id="empty">
-                <img src="../assets/result-illustration.svg" alt="" width="176" height="125" />
-                <div>
-                  <p>Run a replay to see when each plan would have repaid or crossed the liquidation threshold.</p>
-                  <a href="../docs/#results">How to read the results</a>
+              <div class="price-panel price-preview" id="empty" data-price-chart data-follow-loan>
+                <div class="price-panel-heading">
+                  <h3 data-price-title>Recent price history</h3>
                 </div>
+                <div class="price-chart" data-price-plot></div>
+                <p class="chart-loading" data-chart-status role="status">Loading daily closes…</p>
+                <div class="price-panel-footer">
+                  <p data-chart-range>7 completed UTC days · Coinbase Exchange</p>
+                  <a class="market-link" href="../docs/#results">Reading results</a>
+                </div>
+                <noscript><p>Enable JavaScript to load market prices.</p></noscript>
               </div>
               <div id="result-content" hidden>
                 <p
