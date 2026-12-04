@@ -1,5 +1,6 @@
 import { compare, DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.3.0";
 import { importAavePosition, isEthereumAddress } from "./aave.mjs?v=1.3.0";
+import { quoteRepayment } from "./uniswap.mjs?v=1.0.0";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("loan-form");
@@ -10,6 +11,11 @@ const resultNote = byId("result-note");
 const chart = byId("chart");
 const slider = byId("inspect");
 const csvButton = byId("export");
+const quotePanel = byId("repayment-quote");
+const quotePlan = byId("quote-plan");
+const quoteButton = byId("get-quote");
+const quoteStatus = byId("quote-status");
+const quoteSource = byId("quote-source");
 const endDate = byId("end-date");
 const trigger = byId("trigger");
 const target = byId("target");
@@ -41,6 +47,7 @@ const periods = new Set([7, 30, 90]);
 let current = null;
 let selectedMarker = null;
 let chartWidth = 0;
+let quoteRequest = 0;
 const formSnapshot = () => new URLSearchParams(new FormData(form)).toString();
 
 function endpoint(asset, window) {
@@ -271,6 +278,7 @@ function render(data) {
   renderStats(data);
   renderComparison(data);
   renderInsight(data);
+  renderQuoteOptions(data);
   byId("empty").hidden = true;
   byId("result-content").hidden = false;
   renderChart(data);
@@ -288,6 +296,60 @@ function render(data) {
   );
   csvButton.hidden = false;
 }
+
+function resetQuote() {
+  quoteRequest++;
+  quoteButton.disabled = false;
+  quoteStatus.textContent = "";
+  quoteSource.hidden = true;
+}
+
+function renderQuoteOptions({ capped, alternative }) {
+  resetQuote();
+  const options = [
+    ["Plan A", Math.round(capped.repayment * 100)],
+    ["Plan B", Math.round((alternative?.repayment ?? 0) * 100)],
+  ].filter(([, cents]) => cents > 0);
+  quotePlan.replaceChildren(...options.map(([plan, cents]) => {
+    const name = alternative ? `${plan} · ` : "";
+    return new Option(`${name}${money.format(cents / 100)}`, String(cents));
+  }));
+  quotePanel.hidden = options.length === 0;
+  quotePlan.hidden = options.length < 2;
+  byId("quote-plan-label").hidden = quotePlan.hidden;
+}
+
+quotePlan.addEventListener("change", resetQuote);
+quoteButton.addEventListener("click", async () => {
+  resetQuote();
+  const request = quoteRequest;
+  const cents = Number(quotePlan.value);
+  quoteButton.disabled = true;
+  quoteStatus.textContent = "Reading Uniswap pools…";
+  try {
+    const { amountIn, fee, block } = await quoteRepayment(cents);
+    if (request !== quoteRequest) return;
+    const weth = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 })
+      .format(Number(amountIn) / 1e18);
+    const usdc = money.format(cents / 100).slice(1);
+    quoteStatus.textContent = `≈ ${weth} WETH for ${usdc} USDC`;
+    const blockLink = document.createElement("a");
+    blockLink.href = `https://etherscan.io/block/${block}`;
+    blockLink.textContent = `Ethereum block ${block}`;
+    quoteSource.replaceChildren(
+      `Uniswap v3 · ${fee / 10_000}% pool · `,
+      blockLink,
+      " · Current quote, excluding network gas.",
+    );
+    quoteSource.hidden = false;
+  } catch {
+    if (request === quoteRequest) {
+      quoteStatus.textContent = "Couldn’t get a direct WETH/USDC quote. Try again shortly.";
+    }
+  } finally {
+    if (request === quoteRequest) quoteButton.disabled = false;
+  }
+});
 
 function changeState(label, isError = false) {
   status.textContent = label;

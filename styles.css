@@ -1366,6 +1366,30 @@ body:not(.home-page) .footer-signature a {
   }
 }
 
+.funding-quote h3 {
+  font-size: 1rem;
+}
+.quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.7rem 0.35rem;
+}
+.quote-actions label {
+  font-size: 0.86rem;
+}
+.quote-actions select {
+  width: auto;
+  min-height: 2.5rem;
+}
+.funding-quote [role="status"]:empty {
+  display: none;
+}
+.funding-quote [role="status"]:not(:empty) {
+  font-weight: 650;
+}
+
 .workspace-footer {
   border-top: 1px solid var(--line);
   background: var(--paper);

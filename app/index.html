@@ -11,8 +11,8 @@
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
     <script src="../theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="../styles.css?v=1.8.0" />
-    <script type="module" src="../app.mjs?v=1.4.0"></script>
+    <link rel="stylesheet" href="../styles.css?v=1.9.0" />
+    <script type="module" src="../app.mjs?v=1.5.0"></script>
     <script type="module" src="../markets.mjs?v=1.8.0"></script>
   </head>
   <body class="app-page">
@@ -342,6 +342,17 @@
                 <div class="result-insight" id="result-insight" hidden></div>
                 <div class="stats" id="stats"></div>
                 <div id="comparison" hidden></div>
+                <section id="repayment-quote" class="result-insight funding-quote" aria-labelledby="quote-title" hidden>
+                  <h3 id="quote-title">Quote this repayment</h3>
+                  <p class="subtle">Estimate the WETH needed to buy the USDC equivalent on Ethereum.</p>
+                  <div class="quote-actions">
+                    <label for="quote-plan" id="quote-plan-label" hidden>Repayment plan</label>
+                    <select id="quote-plan" hidden></select>
+                    <button class="button small outline" id="get-quote" type="button">Get Uniswap quote</button>
+                  </div>
+                  <p id="quote-status" class="point" role="status"></p>
+                  <p id="quote-source" class="source" hidden></p>
+                </section>
                 <div class="chart-key" aria-hidden="true">
                   <span><i></i>No repayment</span
                   ><span><i></i><span id="plan-a-key">With your cap</span></span

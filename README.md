@@ -25,6 +25,14 @@ Knowsta calculates health factor as collateral units × USD price × liquidation
 
 The simulation applies today's entered or imported position to a historical price window. It uses one collateral asset, fixed opening USD debt, and a fixed liquidation threshold. It excludes debt accrual, fees, slippage, and partial liquidation. Coinbase Exchange prices can differ from lender oracle prices. Repayments are simulated in the browser.
 
+## Quote a repayment with Uniswap
+
+Open the [loan workspace](https://knowsta.vercel.app/app/). For a reproducible repayment, enter **2 ETH**, **$2,800 debt**, an **82% liquidation threshold**, a **$300 cap**, and a **30-day** lookback ending **2026-12-03 UTC** under Replay settings. Run the replay, then select **Get Uniswap quote**. The replay amount is historical and the quote uses the latest available Ethereum block.
+
+The Continuity submission extends the pre-kickoff replay tool with a read-only funding quote. It calls the deployed [Uniswap v3 QuoterV2 on Ethereum mainnet](https://etherscan.io/address/0x61fFE014bA17989E743c5F6cB21bF9697530B21e#code) using [exact-output calldata and pool selection](uniswap.mjs#L11). The [result integration](app.mjs#L307) offers the positive repayment amounts from the current replay. The quote estimates the WETH input for a USDC equivalent. It excludes network gas and does not move funds.
+
+[Uniswap developer feedback](FEEDBACK.md) · [Uniswap Ethereum deployment reference](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments)
+
 ## Hedera repayment proof
 
 The [proof walkthrough](https://knowsta.vercel.app/hedera/) follows an authorized repayment from the borrower’s original cap to the contract’s refusal of a second payment. The browser app simulates USD repayment plans. The separate Hedera testnet market uses test credits and an operator-set price. In that market, the borrower authorizes a specific agent and the contract tracks its remaining budget.
