@@ -109,6 +109,7 @@ function drawPrices(asset, candles, height) {
 
 function mountPriceChart(panel) {
   const plot = panel.querySelector("[data-price-plot]");
+  const frame = plot.parentElement;
   const inspector = panel.querySelector("[data-price-inspector]");
   const dayInput = panel.querySelector("[data-price-day]");
   const readout = panel.querySelector("[data-price-readout]");
@@ -133,6 +134,11 @@ function mountPriceChart(panel) {
   let request = 0;
   let shownKey = "";
   let lastQuote = 0;
+  let redrawChart;
+
+  if (loan && "ResizeObserver" in window) {
+    new ResizeObserver(() => redrawChart?.()).observe(frame);
+  }
 
   async function refresh(forceQuote = false) {
     if (panel.hidden) return;
@@ -151,6 +157,7 @@ function mountPriceChart(panel) {
     shownKey = key;
 
     if (changed) {
+      redrawChart = undefined;
       inspector.dataset.ready = "false";
       if (summary) summary.dataset.ready = "false";
       dayInput.disabled = true;
@@ -198,35 +205,56 @@ function mountPriceChart(panel) {
     try {
       const candles = await pending;
       if (version !== request) return;
-      const { markup, x, y, start, end, low, high } = drawPrices(asset, candles, loan ? 188 : 152);
-      plot.innerHTML = markup;
-      const svg = plot.querySelector("svg");
-      const line = svg.querySelector(".price-marker-line");
-      const dot = svg.querySelector(".price-marker-dot");
       const last = candles.length - 1;
       dayInput.max = last;
+      dayInput.value = last;
+      let drawnHeight;
+      let inspect;
+      let low;
+      let high;
 
-      function inspect(index) {
-        const candle = candles[index];
-        dayInput.value = index;
-        const label = `${dayLabel.format(candle.time)} · ${usd.format(candle.close)}`;
-        readout.textContent = label;
-        dayInput.setAttribute("aria-valuetext", label);
-        line.setAttribute("x1", x(index));
-        line.setAttribute("x2", x(index));
-        dot.setAttribute("cx", x(index));
-        dot.setAttribute("cy", y(candle.close));
+      function renderChart() {
+        const stretch = loan && matchMedia("(min-width: 761px)").matches;
+        const height = stretch && frame.clientWidth
+          ? Math.max(188, Math.round(480 * frame.clientHeight / frame.clientWidth))
+          : loan ? 188 : 152;
+        if (height === drawnHeight) return;
+        drawnHeight = height;
+
+        const drawing = drawPrices(asset, candles, height);
+        const { x, y, start, end } = drawing;
+        ({ low, high } = drawing);
+        plot.innerHTML = drawing.markup;
+        const svg = plot.querySelector("svg");
+        const line = svg.querySelector(".price-marker-line");
+        const dot = svg.querySelector(".price-marker-dot");
+
+        inspect = (index) => {
+          const candle = candles[index];
+          dayInput.value = index;
+          const label = `${dayLabel.format(candle.time)} · ${usd.format(candle.close)}`;
+          readout.textContent = label;
+          dayInput.setAttribute("aria-valuetext", label);
+          line.setAttribute("x1", x(index));
+          line.setAttribute("x2", x(index));
+          dot.setAttribute("cx", x(index));
+          dot.setAttribute("cy", y(candle.close));
+        };
+
+        svg.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const matrix = svg.getScreenCTM();
+          if (!matrix) return;
+          const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+          const index = Math.round((point.x - start) * last / (end - start));
+          inspect(Math.min(last, Math.max(0, index)));
+        });
+        inspect(Number(dayInput.value));
       }
 
+      renderChart();
+      redrawChart = renderChart;
       dayInput.oninput = () => inspect(Number(dayInput.value));
-      svg.addEventListener("pointermove", (event) => {
-        if (event.pointerType === "touch") return;
-        const bounds = svg.getBoundingClientRect();
-        const position = (event.clientX - bounds.left) * 480 / bounds.width;
-        const index = Math.round((position - start) * last / (end - start));
-        inspect(Math.min(last, Math.max(0, index)));
-      });
-      inspect(last);
       dayInput.disabled = false;
       inspector.dataset.ready = "true";
       if (summary) {

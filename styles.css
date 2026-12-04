@@ -957,6 +957,22 @@ body:not(.home-page) .footer-signature a {
 .price-preview .chart-frame {
   aspect-ratio: 480 / 188;
 }
+@media (min-width: 761px) {
+  .work-grid:has(.price-preview:not([hidden])) {
+    align-items: stretch;
+  }
+  .price-preview .chart-frame {
+    position: relative;
+    flex: 1 0 auto;
+  }
+  .price-preview .price-chart {
+    position: absolute;
+    inset: 0;
+  }
+  .price-preview .price-chart svg {
+    height: 100%;
+  }
+}
 .market-fields {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 }
@@ -1182,6 +1198,11 @@ body:not(.home-page) .footer-signature a {
   }
   .price-chart svg {
     animation: chart-appear 180ms ease-out;
+  }
+}
+@media (min-width: 761px) {
+  .price-preview .price-chart svg {
+    animation: none;
   }
 }
 @keyframes chart-spin {
