@@ -1,4 +1,4 @@
-import { parseCandles, priceWindow } from "./replay.mjs?v=1.2.0";
+import { DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.2.0";
 
 const COINBASE = "https://api.exchange.coinbase.com/products/";
 const REFRESH = 60_000;
@@ -104,7 +104,7 @@ function drawPrices(asset, candles, height) {
     <text x="${start}" y="${height - 3}">${firstDay}</text>
     <text x="${end}" y="${height - 3}" text-anchor="end">${lastDay}</text>
   </svg>`;
-  return { markup, x, y, start, end };
+  return { markup, x, y, start, end, low, high };
 }
 
 function mountPriceChart(panel) {
@@ -122,6 +122,11 @@ function mountPriceChart(panel) {
   const loan = panel.hasAttribute("data-follow-loan") ? document.getElementById("loan-form") : null;
   const assetField = loan?.elements.namedItem("asset");
   const daysField = loan?.elements.namedItem("days");
+  const endField = loan?.elements.namedItem("end-date");
+  const summary = panel.querySelector("[data-period-summary]");
+  const periodLow = summary?.querySelector("[data-period-low]");
+  const periodHigh = summary?.querySelector("[data-period-high]");
+  const periodChange = summary?.querySelector("[data-period-change]");
   const icons = [panel.querySelector("[data-price-icon]"), loan?.querySelector("[data-collateral-icon]")].filter(Boolean);
   const history = new Map();
   let chosen = "ETH";
@@ -135,7 +140,10 @@ function mountPriceChart(panel) {
     if (!MARKET_ICONS.has(asset)) return;
     const days = daysField ? Number(daysField.value) : CHART_DAYS;
     const now = Date.now();
-    const range = priceWindow(days, now);
+    const end = endField?.value && endField.validity.valid
+      ? Date.parse(`${endField.value}T00:00:00Z`) + DAY
+      : now;
+    const range = priceWindow(days, end);
     const key = `${asset}:${range.start}:${range.end}`;
     const changed = key !== shownKey;
     if (!changed && (!forceQuote || now - lastQuote < REFRESH)) return;
@@ -144,6 +152,7 @@ function mountPriceChart(panel) {
 
     if (changed) {
       inspector.dataset.ready = "false";
+      if (summary) summary.dataset.ready = "false";
       dayInput.disabled = true;
       plot.replaceChildren();
       plot.setAttribute("aria-busy", "true");
@@ -189,7 +198,7 @@ function mountPriceChart(panel) {
     try {
       const candles = await pending;
       if (version !== request) return;
-      const { markup, x, y, start, end } = drawPrices(asset, candles, loan ? 188 : 152);
+      const { markup, x, y, start, end, low, high } = drawPrices(asset, candles, loan ? 188 : 152);
       plot.innerHTML = markup;
       const svg = plot.querySelector("svg");
       const line = svg.querySelector(".price-marker-line");
@@ -220,6 +229,14 @@ function mountPriceChart(panel) {
       inspect(last);
       dayInput.disabled = false;
       inspector.dataset.ready = "true";
+      if (summary) {
+        const change = candles[last].close / candles[0].close - 1;
+        periodLow.textContent = usd.format(low);
+        periodHigh.textContent = usd.format(high);
+        periodChange.textContent = percent.format(change);
+        periodChange.dataset.direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
+        summary.dataset.ready = "true";
+      }
       plot.setAttribute("aria-busy", "false");
       status.hidden = true;
     } catch {

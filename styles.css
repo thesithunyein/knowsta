@@ -934,7 +934,7 @@ body:not(.home-page) .footer-signature a {
 }
 .app-page .workspace {
   background: transparent;
-  padding-top: clamp(1rem, 2vw, 1.6rem);
+  padding-block: clamp(1rem, 2vw, 1.6rem) clamp(1.6rem, 3vw, 2.6rem);
 }
 .price-panel {
   min-width: 0;
@@ -956,6 +956,30 @@ body:not(.home-page) .footer-signature a {
 }
 .price-preview .chart-frame {
   aspect-ratio: 480 / 188;
+}
+.market-fields {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.period-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.35rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.period-summary dt {
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+.period-summary dd {
+  margin: 0.12rem 0 0;
+  font-size: clamp(0.83rem, 1.55vw, 0.98rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 .price-preview .price-panel-footer {
   margin-top: auto;
@@ -1018,8 +1042,10 @@ body:not(.home-page) .footer-signature a {
   gap: 0.2rem 0.7rem;
   margin: 0.35rem 0 0.8rem;
 }
-.market-change[data-direction="up"] { color: var(--gain); }
-.market-change[data-direction="down"] { color: var(--risk); }
+.market-change[data-direction="up"],
+.period-summary [data-direction="up"] { color: var(--gain); }
+.market-change[data-direction="down"],
+.period-summary [data-direction="down"] { color: var(--risk); }
 .market-price {
   font-size: var(--quote-size);
   line-height: 1.1;
@@ -1088,7 +1114,8 @@ body:not(.home-page) .footer-signature a {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.price-inspector[data-ready="false"] {
+.price-inspector[data-ready="false"],
+.period-summary[data-ready="false"] {
   visibility: hidden;
 }
 .price-inspector label {
