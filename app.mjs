@@ -15,6 +15,7 @@ const quotePanel = byId("repayment-quote");
 const quotePlan = byId("quote-plan");
 const quoteButton = byId("get-quote");
 const quoteStatus = byId("quote-status");
+const quoteTarget = byId("quote-target");
 const quoteSource = byId("quote-source");
 const endDate = byId("end-date");
 const trigger = byId("trigger");
@@ -31,6 +32,10 @@ const positionFields = ["asset", "collateral", "debt", "threshold"];
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
+});
+const quoteAmount = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 });
 const date = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -115,8 +120,8 @@ function verdict({ baseline, capped, alternative }) {
 
 function renderStats(data) {
   const stats = [
-    ["Low without repay", h(data.baseline.minimum)],
-    ["Low with your cap", h(data.capped.minimum)],
+    ["Lowest health · no repayment", h(data.baseline.minimum)],
+    ["Lowest health · with your cap", h(data.capped.minimum)],
     ["Modeled repayment", money.format(data.capped.repayment)],
   ];
   byId("stats").innerHTML = stats
@@ -297,15 +302,22 @@ function render(data) {
   csvButton.hidden = false;
 }
 
+function formatQuoteOutput(cents) {
+  return quoteAmount.format(cents / 100);
+}
+
 function resetQuote() {
   quoteRequest++;
   quoteButton.disabled = false;
   quoteStatus.textContent = "";
   quoteSource.hidden = true;
+  const cents = Number(quotePlan.value);
+  quoteTarget.textContent = cents > 0
+    ? `Estimate the WETH needed for ${formatQuoteOutput(cents)} USDC on Ethereum.`
+    : "";
 }
 
 function renderQuoteOptions({ capped, alternative }) {
-  resetQuote();
   const options = [
     ["Plan A", Math.round(capped.repayment * 100)],
     ["Plan B", Math.round((alternative?.repayment ?? 0) * 100)],
@@ -317,6 +329,7 @@ function renderQuoteOptions({ capped, alternative }) {
   quotePanel.hidden = options.length === 0;
   quotePlan.hidden = options.length < 2;
   byId("quote-plan-label").hidden = quotePlan.hidden;
+  resetQuote();
 }
 
 quotePlan.addEventListener("change", resetQuote);
@@ -331,7 +344,7 @@ quoteButton.addEventListener("click", async () => {
     if (request !== quoteRequest) return;
     const weth = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 })
       .format(Number(amountIn) / 1e18);
-    const usdc = money.format(cents / 100).slice(1);
+    const usdc = formatQuoteOutput(cents);
     quoteStatus.textContent = `≈ ${weth} WETH for ${usdc} USDC`;
     const blockLink = document.createElement("a");
     blockLink.href = `https://etherscan.io/block/${block}`;

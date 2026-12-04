@@ -488,21 +488,26 @@ footer a:hover,
   white-space: nowrap;
   font-size: 0.86rem;
 }
+.result-outcome {
+  margin-top: 1rem;
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--line);
+}
 .verdict {
   font-weight: 650;
-  margin: 0.9rem 0 0.25rem;
+  margin-bottom: 0.25rem;
 }
 .policy-note {
-  margin-bottom: 0.7rem;
   color: var(--muted);
   font-size: 0.86rem;
 }
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 0.1rem 0 0.65rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0.55rem 0.7rem;
   gap: 0.5rem;
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
 }
 .stat span {
   display: block;
@@ -1414,8 +1419,33 @@ body:not(.home-page) .footer-signature a {
   }
 }
 
+.result-history {
+  margin-top: 1.25rem;
+}
+.result-history h3,
 .funding-quote h3 {
   font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.funding-quote {
+  margin-top: 1.25rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--surface-raised);
+}
+.quote-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.quote-head img {
+  flex: none;
+  margin-top: 0.12rem;
+  filter: var(--icon-effect);
+}
+.funding-quote .source {
+  margin-top: 0.2rem;
 }
 .quote-actions {
   display: flex;
@@ -1435,7 +1465,10 @@ body:not(.home-page) .footer-signature a {
   display: none;
 }
 .funding-quote [role="status"]:not(:empty) {
+  margin-top: 0.65rem;
+  font-size: 0.94rem;
   font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .workspace-footer {

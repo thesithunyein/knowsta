@@ -11,8 +11,8 @@
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
     <script src="../theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="../styles.css?v=1.9.0" />
-    <script type="module" src="../app.mjs?v=1.5.0"></script>
+    <link rel="stylesheet" href="../styles.css?v=1.10.1" />
+    <script type="module" src="../app.mjs?v=1.6.0"></script>
     <script type="module" src="../markets.mjs?v=1.8.0"></script>
   </head>
   <body class="app-page">
@@ -337,39 +337,47 @@
                   role="status"
                   hidden
                 ></p>
-                <p class="verdict" id="verdict" role="status"></p>
-                <p class="policy-note" id="policy-note"></p>
-                <div class="result-insight" id="result-insight" hidden></div>
+                <div class="result-outcome">
+                  <p class="verdict" id="verdict" role="status"></p>
+                  <p class="policy-note" id="policy-note"></p>
+                </div>
                 <div class="stats" id="stats"></div>
                 <div id="comparison" hidden></div>
-                <section id="repayment-quote" class="result-insight funding-quote" aria-labelledby="quote-title" hidden>
-                  <h3 id="quote-title">Quote this repayment</h3>
-                  <p class="subtle">Estimate the WETH needed to buy the USDC equivalent on Ethereum.</p>
+
+                <section class="result-history" aria-labelledby="history-title">
+                  <h3 id="history-title">Health factor over time</h3>
+                  <div class="chart-key" aria-hidden="true">
+                    <span><i></i>No repayment</span>
+                    <span><i></i><span id="plan-a-key">With your cap</span></span>
+                    <span class="plan-b-key" id="plan-b-key" hidden><i></i>Plan B</span>
+                    <span class="threshold-key"><i></i>Liquidation threshold</span>
+                  </div>
+                  <div class="chart" id="chart"></div>
+                  <label class="scrubber" for="inspect">
+                    <span>Inspect a day</span>
+                    <input id="inspect" type="range" min="0" value="0" />
+                  </label>
+                  <p class="point" id="day-detail"></p>
+                  <p class="source" id="source"></p>
+                </section>
+
+                <section id="repayment-quote" class="funding-quote" aria-labelledby="quote-title" hidden>
+                  <div class="quote-head">
+                    <img src="../assets/icons/arrow-left-right.svg" width="20" height="20" alt="" />
+                    <div>
+                      <h3 id="quote-title">Quote this repayment</h3>
+                      <p class="subtle" id="quote-target"></p>
+                    </div>
+                  </div>
                   <div class="quote-actions">
                     <label for="quote-plan" id="quote-plan-label" hidden>Repayment plan</label>
                     <select id="quote-plan" hidden></select>
-                    <button class="button small outline" id="get-quote" type="button">Get Uniswap quote</button>
+                    <button class="button small" id="get-quote" type="button">Get Uniswap quote</button>
                   </div>
-                  <p id="quote-status" class="point" role="status"></p>
+                  <p id="quote-status" role="status"></p>
                   <p id="quote-source" class="source" hidden></p>
                 </section>
-                <div class="chart-key" aria-hidden="true">
-                  <span><i></i>No repayment</span
-                  ><span><i></i><span id="plan-a-key">With your cap</span></span
-                  ><span class="plan-b-key" id="plan-b-key" hidden
-                    ><i></i>Plan B</span
-                  >
-                  <span class="threshold-key"
-                    ><i></i>Liquidation threshold</span
-                  >
-                </div>
-                <div class="chart" id="chart"></div>
-                <label class="scrubber" for="inspect"
-                  ><span>Inspect a day</span
-                  ><input id="inspect" type="range" min="0" value="0"
-                /></label>
-                <p class="point" id="day-detail"></p>
-                <p class="source" id="source"></p>
+                <div class="result-insight" id="result-insight" hidden></div>
                 <a class="modify-link" href="#replay">Back to inputs</a>
               </div>
             </section>
