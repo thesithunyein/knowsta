@@ -1,4 +1,5 @@
-import { compare, DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.2.5";
+import { compare, DAY, parseCandles, priceWindow } from "./replay.mjs?v=1.3.0";
+import { importAavePosition, isEthereumAddress } from "./aave.mjs?v=1.3.0";
 
 const byId = (id) => document.getElementById(id);
 const form = byId("loan-form");
@@ -17,6 +18,10 @@ const planBFields = byId("plan-b");
 const capB = byId("cap-b");
 const triggerB = byId("trigger-b");
 const targetB = byId("target-b");
+const addressInput = byId("aave-address");
+const importButton = byId("import-position");
+const importStatus = byId("import-status");
+const positionFields = ["asset", "collateral", "debt", "threshold"];
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -153,6 +158,39 @@ function renderComparison({ loan, planB, baseline, capped, alternative }) {
   </table>`;
 }
 
+function renderInsight({ loan, capped, planB, alternative }) {
+  const insight = byId("result-insight");
+  const options = alternative
+    ? [
+        ["Plan A", capped, loan.cap],
+        ["Plan B", alternative, planB.cap],
+      ]
+    : [["", capped, loan.cap]];
+  const notes = options.filter(
+    ([, plan]) =>
+      plan.liquidationDate !== null &&
+      plan.requiredAtRepayment > plan.repayment,
+  );
+  insight.hidden = notes.length === 0;
+  if (insight.hidden) return;
+
+  const heading = document.createElement("strong");
+  heading.textContent = "What the selloff would have required";
+  const lines = notes.map(([name, plan, cap]) => {
+    const line = document.createElement("p");
+    const explanation =
+      cap < plan.requiredAtRepayment
+        ? `That is ${money.format(plan.requiredAtRepayment - cap)} above the cap.`
+        : `The cap covered that amount. The plan stopped at its target and repaid ${money.format(plan.repayment)}.`;
+    line.textContent = `${name ? `${name}: ` : ""}A repayment of ${money.format(plan.requiredAtRepayment)} on ${date.format(plan.repaymentDate)} would have kept modeled health at or above 1.00 through this replay. ${explanation}`;
+    return line;
+  });
+  const note = document.createElement("small");
+  note.textContent =
+    "Uses the later prices in this replay. Fees and oracle differences are excluded.";
+  insight.replaceChildren(heading, ...lines, note);
+}
+
 function renderChart({ candles, baseline, capped, alternative }) {
   chartWidth = chart.clientWidth;
   const width = Math.max(200, chartWidth);
@@ -232,6 +270,7 @@ function render(data) {
       : `No repayment occurred. Trigger: ${h(data.loan.trigger)}. Cap: ${money.format(data.loan.cap)}.`;
   renderStats(data);
   renderComparison(data);
+  renderInsight(data);
   byId("empty").hidden = true;
   byId("result-content").hidden = false;
   renderChart(data);
@@ -344,6 +383,13 @@ async function loadCandles(url, window) {
 }
 
 form.addEventListener("input", (event) => {
+  if (
+    importStatus.dataset.imported === "true" &&
+    positionFields.includes(event.target.id)
+  ) {
+    importStatus.dataset.imported = "false";
+    importStatus.textContent = "You edited the imported values.";
+  }
   if (event.target === comparePlan) {
     planBFields.disabled = !comparePlan.checked;
     planBFields.hidden = !comparePlan.checked;
@@ -395,7 +441,63 @@ endDate.max = new Date(priceWindow(1).start).toISOString().slice(0, 10);
 const requestedAsset = new URLSearchParams(location.search).get("asset");
 if (assets.has(requestedAsset)) byId("asset").value = requestedAsset;
 comparePlan.disabled = false;
+importButton.disabled = false;
 run.disabled = false;
+
+async function readPosition() {
+  if (importButton.disabled) return;
+  const address = addressInput.value.trim();
+  if (!isEthereumAddress(address)) {
+    importStatus.dataset.error = "true";
+    importStatus.textContent = "Enter an Ethereum address starting with 0x.";
+    return;
+  }
+  const start = positionFields.map((id) => byId(id).value).join("|");
+  importStatus.dataset.imported = "false";
+  importStatus.dataset.error = "false";
+  importStatus.textContent = "Reading from Ethereum…";
+  importButton.disabled = true;
+  try {
+    const position = await importAavePosition(address);
+    if (
+      address !== addressInput.value.trim() ||
+      start !== positionFields.map((id) => byId(id).value).join("|")
+    ) {
+      importStatus.textContent =
+        "The position inputs changed. Read the address again to import it.";
+      return;
+    }
+    byId("asset").value = "ETH";
+    byId("collateral").value = String(position.collateral);
+    byId("debt").value = position.debt.toFixed(2);
+    byId("threshold").value = String(position.threshold);
+    form.dispatchEvent(new Event("input"));
+    const block = document.createElement("a");
+    block.href = `https://etherscan.io/block/${position.block}`;
+    block.textContent = `block ${position.block}`;
+    importStatus.replaceChildren(
+      `Imported WETH collateral and ${position.debtAsset} debt. Aave health factor: ${h(position.healthFactor)} · `,
+      block,
+    );
+    importStatus.dataset.imported = "true";
+  } catch (error) {
+    importStatus.dataset.error = "true";
+    importStatus.textContent =
+      error instanceof TypeError || error.name === "TimeoutError"
+        ? "Couldn’t reach Ethereum. Try again or enter the values manually."
+        : error.message;
+  } finally {
+    importButton.disabled = false;
+  }
+}
+
+importButton.addEventListener("click", readPosition);
+addressInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    readPosition();
+  }
+});
 
 csvButton.addEventListener("click", () => {
   if (!current) return;

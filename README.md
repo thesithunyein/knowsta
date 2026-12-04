@@ -8,10 +8,12 @@ Serve this directory with any static server, for example `python -m http.server 
 
 ## Replay method
 
+- Read an Aave V3 Ethereum position with WETH collateral and one USDC, USDT, or DAI borrow. The browser sends read-only calls to PublicNode and imports collateral units, USD debt, and the effective threshold from one Ethereum block. [Aave pool and account data](https://aave.com/docs/aave-v3/smart-contracts/pool) · [Aave Ethereum address book](https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Ethereum.sol)
 - Fetch 7, 30 or 90 complete UTC daily candles from Coinbase Exchange. Choose the latest complete day or a historical end date. Check that the returned range has no missing days.
 - Calculate health factor as collateral units × collateral price × liquidation threshold ÷ remaining debt. A value below 1.0 marks a liquidation breach in this model.
 - A close at or below the configurable trigger schedules a one-time repayment at the next opening price, provided the position is still above or at 1.0 at the open. The policy aims for the configurable target health factor and honors the user’s spending cap. The defaults are 1.15 and 1.20. The baseline assumes the loan receives no repayment.
 - Optionally compare a second repayment plan on the same loan and dates. Each path stops once it crosses below 1.0. The CSV includes the market data, inputs and outcomes for the paths shown.
+- For a plan that repaid and still crossed the threshold, estimate the one-time payment that would have kept health at or above 1.0 through the same dates. The estimate uses later prices in hindsight.
 
 The app is a read-only stress test. Exchange prices can differ from lender oracle prices. The calculation assumes a single volatile collateral asset, fixed USD debt and threshold, and excludes interest, fees, execution delay beyond the modeled next open, slippage and subsequent liquidation activity.
 

@@ -28,6 +28,7 @@ test("uses the cap and maintains separate stop points for each policy", () => {
   const lowCap = compare(candles, { ...loan, cap: 1 }).capped;
   assert.equal(lowCap.repayment, 1);
   assert.equal(lowCap.liquidationDate, 2 * DAY);
+  assert.equal(lowCap.requiredAtRepayment, 4);
 });
 
 test("a gap below liquidation at the open takes precedence over a scheduled repayment", () => {

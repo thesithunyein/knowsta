@@ -82,7 +82,29 @@ function replay(candles, loan, cap) {
     return dailyLow;
   });
 
-  return { points, repayment, repaymentDate, liquidationDate, minimum };
+  const afterRepayment =
+    repaymentDate === null
+      ? []
+      : candles
+          .filter(({ time }) => time >= repaymentDate)
+          .map(({ low }) => low);
+  // With hindsight, one repayment must cover the lowest collateral value through the end of this window.
+  const requiredAtRepayment = afterRepayment.length
+    ? Math.max(
+        0,
+        Math.ceil(
+          (loan.debt - weightedUnits * Math.min(...afterRepayment)) * 100,
+        ) / 100,
+      )
+    : null;
+  return {
+    points,
+    repayment,
+    repaymentDate,
+    liquidationDate,
+    minimum,
+    requiredAtRepayment,
+  };
 }
 
 export function compare(candles, loan, planB = null) {

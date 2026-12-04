@@ -48,6 +48,13 @@
         <div class="docs-body">
           <section id="quick-start">
             <h2>Quick start</h2>
+            <p>
+              <strong>Import from Aave V3</strong> reads an Ethereum position
+              with WETH collateral and one USDC, USDT, or DAI borrow. It fills
+              the collateral, Aave’s USD debt estimate, and the effective
+              liquidation threshold from the same block. Enter your own
+              repayment cap.
+            </p>
             <ol>
               <li>
                 Open the <a href="../app/#replay">loan replay</a>. Select ETH,
@@ -85,6 +92,12 @@
           </section>
           <section id="results">
             <h2>Read the results</h2>
+            <p>
+              If a repayment was too small on this price window, Knowsta can
+              show how much would have been needed on the same repayment day.
+              The estimate uses the lowest later price in this replay. It
+              assumes one payment, fixed USD debt, and no fees.
+            </p>
             <p>
               The chart shows daily low health factors for each path. The dashed
               threshold marks 1.00. A line ends once its position breaches that
@@ -128,6 +141,11 @@
           </section>
           <section id="privacy">
             <h2>Privacy and export</h2>
+            <p>
+              When you use Aave import, your browser sends the address to
+              PublicNode’s Ethereum RPC. Knowsta uses read-only calls. The CSV
+              contains position amounts and settings without a wallet address.
+            </p>
             <p>
               Loan inputs and results stay in your browser. Price requests send
               the selected asset and date range to Coinbase Exchange. The tool
