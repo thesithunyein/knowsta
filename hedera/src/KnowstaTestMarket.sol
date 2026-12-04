@@ -6,6 +6,7 @@ contract KnowstaTestMarket {
     uint256 public constant UNIT = 1e18;
     uint256 public constant THRESHOLD_BPS = 8_000;
     uint256 public constant MAX_PRICE = 1_000e18;
+    uint256 private immutable collateralScale;
     address public immutable priceOperator = msg.sender;
     uint256 public price = 1e18;
 
@@ -45,6 +46,8 @@ contract KnowstaTestMarket {
 
     constructor() {
         if (block.chainid != 296 && block.chainid != 31337) revert WrongNetwork();
+        // Hedera exposes native value in tinybars inside Solidity.
+        collateralScale = block.chainid == 296 ? 1e10 : 1;
     }
 
     function setPrice(uint256 nextPrice) external {
@@ -107,7 +110,7 @@ contract KnowstaTestMarket {
     }
 
     function _weightedValue(uint256 collateral) private view returns (uint256) {
-        return collateral * price / UNIT * THRESHOLD_BPS / 10_000;
+        return collateral * collateralScale * price / UNIT * THRESHOLD_BPS / 10_000;
     }
 
     function _health(Loan storage loan) private view returns (uint256) {

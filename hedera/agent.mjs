@@ -30,6 +30,12 @@ export function assess(position, { trigger, target, now }) {
   return { decision: "candidate", reason: "target-reachable", amount };
 }
 
+function decimal(value) {
+  const whole = value / SCALE;
+  const fraction = (value % SCALE).toString().padStart(18, "0").replace(/0+$/, "");
+  return fraction ? whole + "." + fraction : whole.toString();
+}
+
 function cast(rpc, args) {
   const env = { ...process.env, NO_COLOR: "1" };
   delete env.KNOWSTA_MODEL_API_KEY;
@@ -70,6 +76,7 @@ async function askModel(position, candidate, policy) {
     body: JSON.stringify({
       model,
       temperature: 0,
+      max_completion_tokens: 128,
       messages: [
         {
           role: "system",
@@ -78,13 +85,12 @@ async function askModel(position, candidate, policy) {
         {
           role: "user",
           content: json({
-            currentHealth: position.health,
-            healthAfterAnotherFivePercentDrop: position.health * 95n / 100n,
-            trigger: policy.trigger,
-            target: policy.target,
-            proposedAmount: candidate.amount,
-            remainingCap: position.cap,
-            scale: SCALE,
+            currentHealth: decimal(position.health),
+            healthAfterAnotherFivePercentDrop: decimal(position.health * 95n / 100n),
+            trigger: decimal(policy.trigger),
+            target: decimal(policy.target),
+            proposedAmount: decimal(candidate.amount),
+            remainingCap: decimal(position.cap),
           }),
         },
       ],
@@ -169,7 +175,7 @@ async function run() {
   const hash = cast(rpc, [
     "send", market, "agentRepay(address,uint256,bytes32,uint256,uint256)",
     borrower, candidate.amount.toString(), job, latest.debt.toString(), latest.price.toString(),
-    "--keystore", keystore, "--password-file", passwordFile, "--async",
+    "--keystore", keystore, "--password-file", passwordFile, "--legacy", "--async",
   ]);
   if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw new Error("Unexpected transaction hash.");
   const submitted = { ...evidence, job, modelDecision, hash, status: "submitted" };

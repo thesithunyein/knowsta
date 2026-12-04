@@ -8,6 +8,7 @@ interface Vm {
     function prank(address sender) external;
     function expectRevert(bytes4 selector) external;
     function warp(uint256 timestamp) external;
+    function chainId(uint256 chainId) external;
 }
 
 contract KnowstaTestMarketTest {
@@ -66,5 +67,16 @@ contract KnowstaTestMarketTest {
         vm.expectRevert(KnowstaTestMarket.PositionChanged.selector);
         vm.prank(AGENT);
         market.agentRepay(BORROWER, 0.04 ether, JOB, 0.4 ether, 0.55 ether);
+    }
+
+    function testHederaTinybarsAreNormalizedForHealth() public {
+        vm.chainId(296);
+        KnowstaTestMarket testnetMarket = new KnowstaTestMarket();
+        vm.deal(BORROWER, 100_000_000);
+        vm.prank(BORROWER);
+        testnetMarket.open{value: 100_000_000}(0.4 ether);
+        testnetMarket.setPrice(0.55 ether);
+        (uint256 debt, uint256 weighted, uint256 health,,,) = testnetMarket.snapshot(BORROWER);
+        require(debt == 0.4 ether && weighted == 0.44 ether && health == 1.1 ether);
     }
 }

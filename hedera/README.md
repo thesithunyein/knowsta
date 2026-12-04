@@ -1,6 +1,15 @@
 # Knowsta on Hedera testnet
 
-This branch adds a separate testnet lending market and a repayment agent. The existing Knowsta website remains the read-only replay tool. The testnet market uses locked test HBAR, locally issued non-transferable test credits, and an operator-set test price. The scenario uses synthetic prices and has no mainnet path or real borrower's funds.
+This branch adds a separate testnet lending market and a repayment agent. The existing Knowsta website remains the read-only replay tool. The testnet market uses locked test HBAR, locally issued non-transferable test credits, and an operator-set test price. The scenario uses synthetic prices and has no mainnet path or real borrower's funds. Bonzo's newer public testnet pool reported it was paused when checked. The older pool's USDC oracle rejected the quote, so Knowsta uses its own test market for this run.
+
+## Verified Hedera testnet run
+
+On December 4, 2026, SmolLM2-135M-Instruct ran locally using llama.cpp and chose **REPAY** on a live Hedera testnet position. The delegated agent repaid **0.04 test credits**. The contract recorded health rising from **1.10** to **1.2222** and the remaining cap falling from **0.06** to **0.02**. After a second synthetic price change, the next payment needed **0.04**. The agent refused it. A public relay call independently returned the contract's `CapExceeded()` error without broadcasting a transaction.
+
+- [Deployed market](https://hashscan.io/testnet/contract/0.0.11726735)
+- [Confirmed repayment](https://hashscan.io/testnet/transaction/0xbc88be2aca24cdd0d62cf570d4027921f64e6f318e2bbab5c7980dee0ccfd95e)
+- [Second price update](https://hashscan.io/testnet/transaction/0xdbd3425c8c776f43990b3b63f1bf96308b409ca5595da0c5654b023cbfbb7eef)
+- [Hosted agent-signed proof](https://knowsta.vercel.app/hedera/repayment.json) and [repository copy](proof/repayment.json)
 
 ## What the agent does
 
@@ -17,7 +26,7 @@ forge test --root hedera
 node --test
 ```
 
-The local integration run used an Anvil chain and a model fixture. A payment of 0.04 test credits improved health from 1.10 to 1.2222. After another price drop, the agent refused a further 0.04 payment because only 0.02 remained. The fixture validates the software path. Use a real model and a Hedera testnet transaction for prize evidence.
+The separate local integration run used an Anvil chain and a model fixture. It reproduced the repayment and cap refusal before the Hedera run.
 
 ## Reproduce on Hedera testnet
 
@@ -54,8 +63,18 @@ If the model chooses repayment, the first command prints the HashScan transactio
 
 ## Submission status
 
-- Local Foundry tests and the Anvil fixture run passed. Public testnet deployment and a live model run need their own evidence.
+- The public Hedera testnet deployment, live model decision, confirmed repayment, and over-cap refusal are verified.
 - Hedera's profitability track additionally needs a verified external payment and a verified operating expense. The repayment transaction does not supply that evidence.
-- ENS and Uniswap integrations are outside this branch.
+- The ENSv2 verifier is implemented. Qualification still requires a registered name with live records and a working discovery run. Uniswap remains pending.
+
+## ENSv2 discovery
+
+A client reads the agent address and `agent-endpoint[web]` record from the Sepolia Universal Resolver. It fetches the signed proof and verifies the Ethereum-compatible message signature against the address resolved from ENS. Set the address record to the signing agent, `0x67e23E6Ca720328aE23c3960da345BAD76bd81Af`, and set `agent-endpoint[web]` to the HTTPS URL of the signed proof. The registrar account can hold the name separately from the agent's signing account.
+
+```sh
+npm ci --prefix hedera/ens
+node --test hedera/ens/verify.spec.mjs
+node hedera/ens/verify.mjs <agent-name.eth>
+```
 
 [ETHGlobal prize requirements](https://ethglobal.com/events/agenticmarkets/prizes) · [Hedera Foundry guide](https://hedera.com/blog/how-to-set-up-foundry-to-test-smart-contracts-on-hedera/)
