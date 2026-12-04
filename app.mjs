@@ -16,6 +16,7 @@ const quotePlan = byId("quote-plan");
 const quoteButton = byId("get-quote");
 const quoteStatus = byId("quote-status");
 const quoteTarget = byId("quote-target");
+const quoteInput = byId("quote-input");
 const quoteSource = byId("quote-source");
 const endDate = byId("end-date");
 const trigger = byId("trigger");
@@ -270,6 +271,7 @@ function inspectDay() {
 }
 
 function render(data) {
+  byId("results-title").textContent = "Replay results";
   byId("verdict").textContent = verdict(data);
   byId("result-context").textContent =
     `Historical simulation · ${data.loan.asset} · ${data.loan.days} days · ${money.format(data.loan.debt)} debt`;
@@ -310,11 +312,11 @@ function resetQuote() {
   quoteRequest++;
   quoteButton.disabled = false;
   quoteStatus.textContent = "";
+  quoteStatus.dataset.state = "idle";
+  quoteInput.textContent = "—";
   quoteSource.hidden = true;
   const cents = Number(quotePlan.value);
-  quoteTarget.textContent = cents > 0
-    ? `Estimate the WETH needed for ${formatQuoteOutput(cents)} USDC on Ethereum.`
-    : "";
+  quoteTarget.textContent = cents > 0 ? formatQuoteOutput(cents) : "—";
 }
 
 function renderQuoteOptions({ capped, alternative }) {
@@ -338,6 +340,7 @@ quoteButton.addEventListener("click", async () => {
   const request = quoteRequest;
   const cents = Number(quotePlan.value);
   quoteButton.disabled = true;
+  quoteStatus.dataset.state = "loading";
   quoteStatus.textContent = "Reading Uniswap pools…";
   try {
     const { amountIn, fee, block } = await quoteRepayment(cents);
@@ -345,18 +348,20 @@ quoteButton.addEventListener("click", async () => {
     const weth = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 })
       .format(Number(amountIn) / 1e18);
     const usdc = formatQuoteOutput(cents);
-    quoteStatus.textContent = `≈ ${weth} WETH for ${usdc} USDC`;
+    quoteInput.textContent = `≈ ${weth}`;
+    quoteStatus.dataset.state = "ready";
+    quoteStatus.textContent = `Approximately ${weth} WETH for ${usdc} USDC`;
     const blockLink = document.createElement("a");
     blockLink.href = `https://etherscan.io/block/${block}`;
     blockLink.textContent = `Ethereum block ${block}`;
     quoteSource.replaceChildren(
       `Uniswap v3 · ${fee / 10_000}% pool · `,
       blockLink,
-      " · Current quote, excluding network gas.",
     );
     quoteSource.hidden = false;
   } catch {
     if (request === quoteRequest) {
+      quoteStatus.dataset.state = "error";
       quoteStatus.textContent = "Couldn’t get a direct WETH/USDC quote. Try again shortly.";
     }
   } finally {

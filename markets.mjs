@@ -77,8 +77,8 @@ function drawPrices(asset, candles, height) {
   const padding = Math.max((high - low) * 0.15, low * 0.001);
   const lower = low - padding;
   const upper = high + padding;
-  const start = 78;
-  const end = 468;
+  const start = 5;
+  const end = 397;
   const top = 15;
   const bottom = height - 24;
   const x = (index) => start + index * (end - start) / (candles.length - 1);
@@ -88,22 +88,30 @@ function drawPrices(asset, candles, height) {
   ).join(" ");
   const guides = [upper, (upper + lower) / 2, lower].map((price) => {
     const at = y(price);
-    return `<path d="M${start} ${at}H${end}" class="price-guide"/><text x="70" y="${at + 4}" text-anchor="end">$${axisPrice.format(price)}</text>`;
+    return `<path d="M${start} ${at}H${end}" class="price-guide"/><text x="407" y="${at + 4}">$${axisPrice.format(price)}</text>`;
   }).join("");
   const firstDay = dayLabel.format(candles[0].time);
   const lastDay = dayLabel.format(candles.at(-1).time);
-  return `<svg viewBox="0 0 480 ${height}" role="img" aria-label="${asset}/USD daily closes from ${firstDay} to ${lastDay}, ${usd.format(closes[0])} to ${usd.format(closes.at(-1))}">
+  const markup = `<svg viewBox="0 0 480 ${height}" role="img" aria-label="${asset}/USD daily closes from ${firstDay} to ${lastDay}, ${usd.format(closes[0])} to ${usd.format(closes.at(-1))}">
     ${guides}
     <path d="${path} L${end} ${bottom}H${start}Z" class="price-area"/>
     <path d="${path}" class="price-line"/>
     <circle cx="${end}" cy="${y(closes.at(-1))}" r="3.5" class="price-end"/>
+    <g data-price-marker aria-hidden="true">
+      <line class="price-marker-line" y1="${top}" y2="${bottom}"/>
+      <circle class="price-marker-dot" r="4"/>
+    </g>
     <text x="${start}" y="${height - 3}">${firstDay}</text>
     <text x="${end}" y="${height - 3}" text-anchor="end">${lastDay}</text>
   </svg>`;
+  return { markup, x, y, start, end };
 }
 
 function mountPriceChart(panel) {
   const plot = panel.querySelector("[data-price-plot]");
+  const inspector = panel.querySelector("[data-price-inspector]");
+  const dayInput = panel.querySelector("[data-price-day]");
+  const readout = panel.querySelector("[data-price-readout]");
   const status = panel.querySelector("[data-chart-status]");
   const rangeLabel = panel.querySelector("[data-chart-range]");
   const livePrice = panel.querySelector("[data-market-price]");
@@ -114,7 +122,7 @@ function mountPriceChart(panel) {
   const loan = panel.hasAttribute("data-follow-loan") ? document.getElementById("loan-form") : null;
   const assetField = loan?.elements.namedItem("asset");
   const daysField = loan?.elements.namedItem("days");
-  const icon = panel.querySelector("[data-price-icon]");
+  const icons = [panel.querySelector("[data-price-icon]"), loan?.querySelector("[data-collateral-icon]")].filter(Boolean);
   const history = new Map();
   let chosen = "ETH";
   let request = 0;
@@ -135,6 +143,8 @@ function mountPriceChart(panel) {
     shownKey = key;
 
     if (changed) {
+      inspector.dataset.ready = "false";
+      dayInput.disabled = true;
       plot.replaceChildren();
       plot.setAttribute("aria-busy", "true");
       status.dataset.state = "loading";
@@ -142,24 +152,28 @@ function mountPriceChart(panel) {
       status.textContent = "Loading daily closes…";
       rangeLabel.textContent = `${days} completed UTC days · Coinbase Exchange`;
       if (title) title.textContent = `${asset}/USD price history`;
-      if (icon) icon.src = new URL(`./assets/icons/${MARKET_ICONS.get(asset)}`, import.meta.url).href;
+      const iconUrl = new URL(`./assets/icons/${MARKET_ICONS.get(asset)}`, import.meta.url).href;
+      icons.forEach((icon) => { icon.src = iconUrl; });
     }
     if (livePrice) {
       if (changed) {
         livePrice.textContent = "";
         livePrice.setAttribute("data-loading", "");
         liveChange.textContent = "";
+        delete liveChange.dataset.direction;
       }
       lastQuote = now;
       getQuote(asset).then((quote) => {
         if (version !== request) return;
         livePrice.removeAttribute("data-loading");
         livePrice.textContent = usd.format(quote.price);
-        liveChange.textContent = quote.change === null ? "" : `24h ${percent.format(quote.change)}`;
+        liveChange.textContent = quote.change === null ? "" : `${percent.format(quote.change)} · 24h`;
+        liveChange.dataset.direction = quote.change > 0 ? "up" : quote.change < 0 ? "down" : "flat";
       }).catch(() => {
         if (version !== request) return;
         livePrice.removeAttribute("data-loading");
         liveChange.textContent = "Live quote unavailable";
+        delete liveChange.dataset.direction;
       });
     }
 
@@ -175,7 +189,37 @@ function mountPriceChart(panel) {
     try {
       const candles = await pending;
       if (version !== request) return;
-      plot.innerHTML = drawPrices(asset, candles, loan ? 224 : 152);
+      const { markup, x, y, start, end } = drawPrices(asset, candles, loan ? 188 : 152);
+      plot.innerHTML = markup;
+      const svg = plot.querySelector("svg");
+      const line = svg.querySelector(".price-marker-line");
+      const dot = svg.querySelector(".price-marker-dot");
+      const last = candles.length - 1;
+      dayInput.max = last;
+
+      function inspect(index) {
+        const candle = candles[index];
+        dayInput.value = index;
+        const label = `${dayLabel.format(candle.time)} · ${usd.format(candle.close)}`;
+        readout.textContent = label;
+        dayInput.setAttribute("aria-valuetext", label);
+        line.setAttribute("x1", x(index));
+        line.setAttribute("x2", x(index));
+        dot.setAttribute("cx", x(index));
+        dot.setAttribute("cy", y(candle.close));
+      }
+
+      dayInput.oninput = () => inspect(Number(dayInput.value));
+      svg.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch") return;
+        const bounds = svg.getBoundingClientRect();
+        const position = (event.clientX - bounds.left) * 480 / bounds.width;
+        const index = Math.round((position - start) * last / (end - start));
+        inspect(Math.min(last, Math.max(0, index)));
+      });
+      inspect(last);
+      dayInput.disabled = false;
+      inspector.dataset.ready = "true";
       plot.setAttribute("aria-busy", "false");
       status.hidden = true;
     } catch {

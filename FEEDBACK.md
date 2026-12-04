@@ -7,7 +7,7 @@
 
 Knowsta estimates how much WETH a borrower would need to fund a modeled repayment in USDC. The browser reads Uniswap v3 QuoterV2 on Ethereum mainnet via `eth_call`. It requests the exact USDC output across four direct WETH/USDC fee tiers at one block and shows the lowest WETH input returned. The quote shows its block and pool fee. It does not create a swap or ask for wallet approval.
 
-[Source integration](uniswap.mjs#L11) · [Replay UI](app.mjs#L336) · [Uniswap v3 Ethereum deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments)
+[Source integration](uniswap.mjs#L11) · [Replay UI](app.mjs#L338) · [Uniswap v3 Ethereum deployments](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-ethereum-deployments)
 
 ## What worked
 

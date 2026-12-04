@@ -11,8 +11,8 @@
     <title>Knowsta — DeFi loan stress test</title>
     <link rel="icon" href="assets/knowsta-mark.png" type="image/png" />
     <script src="theme.js?v=1.6.0"></script>
-    <link rel="stylesheet" href="styles.css?v=1.10.2" />
-    <script type="module" src="markets.mjs?v=1.9.1"></script>
+    <link rel="stylesheet" href="styles.css?v=1.11.0" />
+    <script type="module" src="markets.mjs?v=1.10.0"></script>
   </head>
   <body class="home-page">
     <a class="skip" href="#replay">Skip to the markets</a>
@@ -84,6 +84,13 @@
             <div class="chart-frame">
               <div class="price-chart" data-price-plot aria-busy="true"></div>
               <p class="chart-status" data-chart-status data-state="loading" role="status">Loading daily closes…</p>
+            </div>
+            <div class="price-inspector" data-price-inspector data-ready="false">
+              <label>
+                <span>Daily close</span>
+                <input type="range" min="0" max="0" value="0" data-price-day disabled />
+              </label>
+              <p data-price-readout></p>
             </div>
             <div class="price-panel-footer">
               <p data-chart-range>7 completed UTC days · Coinbase Exchange</p>
