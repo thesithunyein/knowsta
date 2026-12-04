@@ -136,6 +136,12 @@ function renderComparison({ loan, planB, baseline, capped, alternative }) {
       ),
     ],
     [
+      "Repayment day",
+      ...[baseline, capped, alternative].map((series) =>
+        series.repaymentDate === null ? "—" : date.format(series.repaymentDate),
+      ),
+    ],
+    [
       "Lowest health",
       ...[baseline, capped, alternative].map((series) => h(series.minimum)),
     ],
