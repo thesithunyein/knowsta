@@ -2,17 +2,17 @@
   const storageKey = "knowsta-theme";
   const root = document.documentElement;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  let theme = "dark";
+  let theme = "light";
 
   try {
-    if (localStorage.getItem(storageKey) === "light") theme = "light";
+    if (localStorage.getItem(storageKey) === "dark") theme = "dark";
   } catch {
     // Use the default when browser storage is unavailable.
   }
 
   const apply = () => {
     root.dataset.theme = theme;
-    themeColor.content = theme === "light" ? "#fbf9f7" : "#141414";
+    themeColor.content = theme === "light" ? "#ffffff" : "#141414";
   };
   apply();
 

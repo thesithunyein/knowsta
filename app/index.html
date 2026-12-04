@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#141414" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="Run a historical loan stress test and compare repayment outcomes using market data."
     />
     <title>Loan replay — Knowsta</title>
     <link rel="icon" href="../assets/knowsta-mark.png" type="image/png" />
-    <script src="../theme.js?v=1.4.0"></script>
-    <link rel="stylesheet" href="../styles.css?v=1.5.1" />
+    <script src="../theme.js?v=1.6.0"></script>
+    <link rel="stylesheet" href="../styles.css?v=1.6.0" />
     <script type="module" src="../app.mjs?v=1.4.0"></script>
     <script type="module" src="../markets.mjs?v=1.4.0"></script>
   </head>
@@ -42,15 +42,15 @@
           </a>
         </nav>
         <div class="header-actions">
-          <a class="button small" href="../docs/">Replay guide</a>
+          <a class="button small outline" href="../docs/">Replay guide</a>
           <button class="theme-toggle button small outline" type="button" id="theme-toggle" hidden>
-            Light
+            Dark
           </button>
         </div>
       </div>
     </header>
-    <main>
-      <div class="stage">
+    <main class="app-main">
+      <div class="stage app-masthead">
         <div class="wrap app-stage">
           <div class="app-intro">
             <h1>Loan stress test</h1>
@@ -66,11 +66,11 @@
             <div class="section-head">
               <h2 class="market-source-label" id="app-market-title">
                 <img
-                  src="https://cdn.prod.website-files.com/6af4219a92b3ab83783bb176/6af42cd0f7240c91f8da4662_tool-cloud.svg"
+                  src="../assets/icons/chart-no-axes-combined.svg"
                   alt=""
                   width="20"
                   height="20"
-                  referrerpolicy="no-referrer"
+
                 />
                 Market prices
               </h2>
@@ -344,45 +344,7 @@
                 </button>
               </div>
               <div class="empty" id="empty">
-                <svg
-                  viewBox="0 0 94 67"
-                  width="94"
-                  height="67"
-                  aria-hidden="true"
-                >
-                  <rect
-                    x="1"
-                    y="1"
-                    width="92"
-                    height="65"
-                    rx="9"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-opacity=".25"
-                  />
-                  <path
-                    d="M13 46H81"
-                    stroke="currentColor"
-                    stroke-dasharray="4 4"
-                    stroke-opacity=".5"
-                  />
-                  <path
-                    d="m14 27 13 7 13-5 13 17 12-9 15-13"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <circle
-                    cx="53"
-                    cy="46"
-                    r="4"
-                    fill="var(--panel)"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                  />
-                </svg>
+                <img src="../assets/result-illustration.svg" alt="" width="176" height="125" />
                 <div>
                   <p>Run a replay to see when each plan would have repaid or crossed the liquidation threshold.</p>
                   <a href="../docs/#results">How to read the results</a>
@@ -424,33 +386,10 @@
         </div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="wrap">
-        <div class="footer-links">
-          <div class="footer-intro">
-            <p>Stress-test your DeFi loan with real market prices.</p>
-            <a class="button small" href="../app/">Open app</a>
-          </div>
-          <nav class="footer-group" aria-label="Product links">
-            <h2>Product</h2>
-            <a href="../#replay">Markets</a>
-            <a href="../app/#replay">Loan replay</a>
-            <a href="../#method">FAQ</a>
-          </nav>
-          <nav class="footer-group" aria-label="Resource links">
-            <h2>Resources</h2>
-            <a href="../docs/">Replay guide</a>
-            <a href="../docs/#data">Data and limits</a>
-            <a href="https://github.com/thesithunyein/knowsta">Source code</a>
-          </nav>
-        </div>
-        <div class="footer-signature">
-          <a href="../" aria-label="Knowsta home">Knowsta</a>
-        </div>
-        <div class="footer-meta">
-          <small>© 2026 Knowsta</small
-          ><a href="../docs/#data">Market data by Coinbase Exchange</a>
-        </div>
+    <footer class="workspace-footer">
+      <div class="wrap footer-meta">
+        <a href="../docs/#results">Replay guide</a>
+        <a href="../docs/#data">Market data by Coinbase Exchange</a>
       </div>
     </footer>
   </body>
