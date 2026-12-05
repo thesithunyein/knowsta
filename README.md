@@ -11,14 +11,14 @@
 <p align="center">
   <a href="https://knowsta.vercel.app/app/">Open the app</a> ·
   <a href="https://knowsta.vercel.app/docs/">Replay guide</a> ·
-  <a href="https://knowsta.vercel.app/hedera/">Hedera proof</a>
+  <a href="https://knowsta.vercel.app/deck.pdf">Project deck</a>
 </p>
 
 ## Why Knowsta exists
 
 A lending dashboard tells you how close your loan is to liquidation today. It leaves a harder question for the borrower to work out: if collateral prices fall, when would a repayment help, how much would it take, and what would it cost to fund?
 
-Knowsta is for borrowers managing a collateralized DeFi loan, especially anyone deciding how much to keep available for a repayment. Enter a loan or import a supported Aave V3 position. Compare two repayment policies against the same historical selloff, then get a live Uniswap quote for the WETH needed to buy the USDC equivalent of a modeled repayment.
+Knowsta helps DeFi borrowers decide how much to set aside for a repayment. Enter a loan or import a supported Aave V3 position. Compare two plans against the same historical selloff, then get a live Uniswap quote for the WETH needed to buy the USDC equivalent of a modeled repayment.
 
 ## Run a replay
 
@@ -51,12 +51,14 @@ The replay estimates what would have happened on historical Coinbase prices. The
 
 The replay uses one collateral asset, fixed opening USD debt, and a fixed liquidation threshold. It excludes interest accrual, fees, slippage, and partial liquidations. Coinbase prices can differ from the lender's oracle. The hindsight estimate in the results uses later prices in the chosen window. The quote targets the USDC equivalent even when the imported debt is in another stablecoin.
 
-## Verify the Hedera testnet run
+## Hedera testnet evidence
 
 The [Hedera walkthrough](https://knowsta.vercel.app/hedera/) describes a separate testnet market that uses an operator-set price and test credits. A delegated agent repaid **0.04 credits** and raised health from **1.10 to 1.22**. The borrower had authorized **0.06 credits**. When the next repayment needed **0.04** and only **0.02** remained, the agent declined. A read-only contract call returned `CapExceeded()`.
 
 - [Confirmed repayment on HashScan](https://hashscan.io/testnet/transaction/0xbc88be2aca24cdd0d62cf570d4027921f64e6f318e2bbab5c7980dee0ccfd95e) · [Testnet contract](https://hashscan.io/testnet/contract/0.0.11726735)
 - [Signed receipt](hedera/repayment.json) · [Signature verifier](https://github.com/thesithunyein/knowsta/blob/15733f344e28867680accf7c87e83652f4f04d03/hedera/ens/verify.mjs) · [Reproduction steps](https://github.com/thesithunyein/knowsta/blob/15733f344e28867680accf7c87e83652f4f04d03/hedera/README.md#reproduce-on-hedera-testnet)
+
+Use the signature verifier to check who signed the receipt and HashScan to inspect the on-chain transaction. The test credits and debt are internal to the testnet contract.
 
 ## Develop and verify
 
@@ -69,7 +71,7 @@ node --test
 python -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000/) for the homepage, `/app/` for the loan workspace, `/docs/` for the guide, and `/hedera/` for the signed receipt walkthrough. Live data needs internet access.
+Open [localhost:8000](http://localhost:8000/) for the homepage, `/app/` for the loan workspace, `/docs/` for the guide, `/deck.pdf` for the project overview, and `/hedera/` for the signed receipt walkthrough. Live data needs internet access.
 
 The automated tests cover UTC candle windows, replay rules and caps, plan comparison, Aave response handling, market quote parsing, and Uniswap exact-output calldata and fee-tier selection. For a live check, run the example above, inspect a chart day, request a quote, and confirm the block link appears. Verify file and source links on the published site after a release.
 
@@ -78,6 +80,7 @@ The automated tests cover UTC candle windows, replay rules and caps, plan compar
 ```text
 main
 ├── index.html             Landing page and live market chart
+├── deck.pdf               Six-slide overview with a link to the live app
 ├── app/
 │   └── index.html         Loan form, results, and quote panel
 ├── docs/
@@ -104,11 +107,13 @@ The separate [`hedera-testnet` branch](https://github.com/thesithunyein/knowsta/
 
 ### Deploy the static site
 
-The [Vercel production site](https://knowsta.vercel.app/) uses the Build Output API. In a Vercel-linked staging directory, publish the root HTML, CSS, theme script, five runtime modules (`app.mjs`, `aave.mjs`, `markets.mjs`, `replay.mjs`, and `uniswap.mjs`), `app/`, `docs/`, `assets/`, and the four public `hedera/` files listed above into `.vercel/output/static/`. Keep generated chain artifacts and local keystores outside that deployment.
+The [Vercel production site](https://knowsta.vercel.app/) uses the Build Output API. In a Vercel-linked staging directory, publish the root HTML, CSS, theme script, `deck.pdf`, five runtime modules (`app.mjs`, `aave.mjs`, `markets.mjs`, `replay.mjs`, and `uniswap.mjs`), `app/`, `docs/`, `assets/`, and the four public `hedera/` files listed above into `.vercel/output/static/`. Keep generated chain artifacts and local keystores outside that deployment.
 
 Use a version 3 [Build Output API configuration](https://vercel.com/docs/build-output-api) with redirects from `/app`, `/docs`, and `/hedera` to their trailing-slash URLs, then route each directory URL to its `index.html`. Deploy with `vercel deploy --prebuilt --prod`. The [GitHub Pages mirror](https://thesithunyein.github.io/knowsta/) serves the same relative paths from `main`.
 
 ## Agentic Markets Continuity and AI use
+
+The Uniswap Continuity entry focuses on the new funding quote. A borrower can take a modeled repayment from the replay and get an exact-output WETH/USDC quote using Uniswap v3 on Ethereum mainnet. [Reproduce the quote](#verify-the-uniswap-integration) · [Project deck](https://knowsta.vercel.app/deck.pdf) · [Uniswap developer feedback](FEEDBACK.md)
 
 | Scope | Evidence |
 | --- | --- |
@@ -123,7 +128,7 @@ Codex assisted with implementation, testing, and documentation. GitHub Copilot p
 | Replay and site | Codex assisted with the replay engine, chart and form interactions, and site styling in `replay.mjs`, `app.mjs`, `markets.mjs`, the HTML pages, and `styles.css`. Sithu supplied visual references and directed revisions based on the live site. |
 | Protocol reads | Codex assisted with `aave.mjs`, `uniswap.mjs`, and their tests. Sithu chose the borrower workflow and prioritized the Uniswap quote for the Continuity entry. |
 | Hedera testnet | Codex assisted with the contract, CLI, tests, and public proof walkthrough. Sithu funded the testnet wallet and checked track eligibility with ETHGlobal. |
-| Documentation and review | Codex assisted with `README.md`, `FEEDBACK.md`, and the repository policies. Copilot reviewed `main` and the Hedera agent and contract. |
+| Documentation and review | Codex assisted with `README.md`, `FEEDBACK.md`, the repository policies, and `deck.pdf`. Copilot reviewed `main` and the Hedera agent and contract. |
 
 The public browser replay uses deterministic calculations. The separate testnet CLI used a local SmolLM2 model to choose **REPAY** or **WAIT** within the program's action and spending constraints. [ETHGlobal AI attribution guidance](https://ethglobal.com/events/agenticmarkets/info/details)
 
