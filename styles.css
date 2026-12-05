@@ -900,10 +900,13 @@ body:not(.home-page) .footer-signature a {
   align-items: center;
   gap: 0.55rem;
 }
-.app-page .panel h2 img,
-.position-import summary img {
+.app-page .panel h2 img {
   flex: none;
   filter: var(--icon-effect);
+}
+.position-import summary img {
+  flex: none;
+  object-fit: contain;
 }
 .position-import summary > span {
   display: inline-flex;
