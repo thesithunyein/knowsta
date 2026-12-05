@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="410" viewBox="0 0 1120 410" role="img" aria-labelledby="title description">
+  <title id="title">Knowsta from loan inputs to funding quote</title>
+  <desc id="description">Loan details from manual entry or Aave and daily Coinbase candles feed a browser replay. It compares a baseline and two plans. A selected modeled repayment can be quoted in WETH through Uniswap v3.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#2454dc"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1118" height="408" rx="22" fill="#f5f7fa" stroke="#dbe3ee"/>
+  <g fill="none" stroke="#2454dc" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M266 128H298Q312 128 312 144V166Q312 181 328 181H355"/>
+    <path d="M266 276H298Q312 276 312 260V236Q312 221 328 221H355"/>
+    <path d="M672 201H712Q723 201 723 188V144Q723 131 737 131H762"/>
+    <path d="M928 181V217"/>
+  </g>
+  <g stroke="#dbe3ee" fill="#fff">
+    <rect x="35" y="80" width="231" height="96" rx="13"/>
+    <rect x="35" y="228" width="231" height="96" rx="13"/>
+    <rect x="765" y="83" width="320" height="96" rx="13"/>
+    <rect x="765" y="220" width="320" height="108" rx="13"/>
+  </g>
+  <rect x="358" y="124" width="314" height="155" rx="15" fill="#edf2fb" stroke="#b8c9f3"/>
+  <g font-family="Geist,Arial,sans-serif" fill="#182234">
+    <g font-size="20" font-weight="700">
+      <text x="53" y="116">Loan position</text>
+      <text x="53" y="264">Coinbase candles</text>
+      <text x="379" y="159">Browser replay</text>
+      <text x="784" y="119">Compare outcomes</text>
+      <text x="784" y="254">Uniswap v3 quote</text>
+    </g>
+    <g font-size="15" fill="#435065">
+      <text x="53" y="142">Manual entry or Aave V3</text>
+      <text x="53" y="290">Daily price history in USD</text>
+      <text x="379" y="187">Same prices for every plan</text>
+      <text x="379" y="211">Apply each trigger, cap, and target</text>
+      <text x="379" y="245" fill="#2454dc" font-weight="700">Baseline  ·  Plan A  ·  optional Plan B</text>
+      <text x="784" y="145">Lowest health, first breach, repayment</text>
+      <text x="940" y="202" fill="#2454dc" font-size="13">Select a repayment</text>
+      <text x="784" y="280">Exact USDC output, estimated WETH in</text>
+      <text x="784" y="304">Pool fee and Ethereum block</text>
+    </g>
+    <path d="M35 354H1085" fill="none" stroke="#dbe3ee"/>
+    <text x="35" y="382" font-size="14" fill="#435065">Historical simulation and live quote  ·  Read-only browser workflow</text>
+  </g>
+</svg>

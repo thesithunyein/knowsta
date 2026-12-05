@@ -16,11 +16,11 @@
 
 [![Knowsta homepage showing an ETH price chart and the loan replay entry point](assets/knowsta-homepage.png)](https://knowsta.vercel.app/)
 
-## Why Knowsta exists
+## The problem
 
-A lending dashboard tells you how close your loan is to liquidation today. It leaves a harder question for the borrower to work out: if collateral prices fall, when would a repayment help, how much would it take, and what would it cost to fund?
+A borrower with a loan backed by ETH has to decide how much to set aside before prices fall. Their lending dashboard shows how close they are to liquidation today. To choose a repayment budget, they still need to know when a payment would help, whether the budget would cover it, and how much ETH they would need to convert to fund it.
 
-Knowsta helps DeFi borrowers decide how much to set aside for a repayment. Enter a loan or import a supported Aave V3 position. Compare two plans against the same historical selloff, then get a live Uniswap quote for the WETH needed to buy the USDC equivalent of a modeled repayment.
+Knowsta compares repayment plans against the same historical selloff. In the example below, the **$300 cap** still leaves the loan crossing the liquidation line. The plan with a **$500 cap and a higher target health factor** stays above it in that replay. A live Uniswap quote shows how much WETH would buy the USDC needed for either modeled payment. [Reproduce the example](#verify-the-uniswap-integration)
 
 ## Run a replay
 
@@ -46,6 +46,8 @@ The replay estimates what would have happened on historical Coinbase prices. The
 [Uniswap implementation](uniswap.mjs) · [Quote UI](app.mjs#L322) · [QuoterV2 on Etherscan](https://etherscan.io/address/0x61fFE014bA17989E743c5F6cB21bF9697530B21e#code) · [Developer feedback](FEEDBACK.md)
 
 ## How it works
+
+![Manual loan details or Aave V3 and Coinbase price history feed a browser replay. Compare the outcomes, then select a modeled repayment to get a live Uniswap v3 quote.](assets/repayment-workflow.svg)
 
 - **Historical replay.** Health factor = collateral units × USD price × liquidation threshold ÷ remaining USD debt. The baseline keeps its starting debt. Each plan schedules one repayment after a trigger is reached at the daily close. The next day's opening health must be at least 1.00 for the modeled repayment to occur. The repayment aims for the target within the cap, and the path stops at its first breach. [Replay engine](replay.mjs#L110)
 - **Funding quote.** The browser calls Ethereum mainnet [Uniswap v3 QuoterV2](https://etherscan.io/address/0x61fFE014bA17989E743c5F6cB21bF9697530B21e#code) through `eth_call`. It requests exact USDC output from the direct WETH/USDC fee tiers at a single block and displays the lowest WETH input returned. The quote excludes network gas. The public app is read-only. [Quoter integration](uniswap.mjs#L11) · [Results UI](app.mjs#L322) · [Developer feedback](FEEDBACK.md)
@@ -123,6 +125,10 @@ The Uniswap Continuity entry focuses on the new funding quote. A borrower can ta
 | During the event | Added the [Uniswap funding quote](https://github.com/thesithunyein/knowsta/commit/c45da2bf0f208c8aca001dea46f7fd637d14476b), [Aave import](https://github.com/thesithunyein/knowsta/commit/816e1cbb03f91bd617c2e4f8fb70cfec8164b402), [two-policy comparison](https://github.com/thesithunyein/knowsta/commit/ab90a305c23df8a8604778ff16e82812018ab503), chart inspection, and the separate [Hedera testnet work](https://github.com/thesithunyein/knowsta/commit/15733f344e28867680accf7c87e83652f4f04d03). |
 | Project direction | Sithu Nyein set the borrower workflow and prize scope, provided the visual references and interface feedback, and handled testnet funding and track clarification. |
 
+### AI use and human contributions
+
+Sithu chose the borrower problem, directed the replay and quote workflow, supplied visual references, and reviewed iterations on the live site. The commit links above show what changed during the event. The replay example and automated tests let reviewers check the behavior directly.
+
 Codex assisted with implementation, testing, and documentation. GitHub Copilot provided a code review. The table records where that work appears in the repository.
 
 | Area | AI involvement and files |
@@ -130,7 +136,7 @@ Codex assisted with implementation, testing, and documentation. GitHub Copilot p
 | Replay and site | Codex assisted with the replay engine, chart and form interactions, and site styling in `replay.mjs`, `app.mjs`, `markets.mjs`, the HTML pages, and `styles.css`. Sithu supplied visual references and directed revisions based on the live site. |
 | Protocol reads | Codex assisted with `aave.mjs`, `uniswap.mjs`, and their tests. Sithu chose the borrower workflow and prioritized the Uniswap quote for the Continuity entry. |
 | Hedera testnet | Codex assisted with the contract, CLI, tests, and public proof walkthrough. Sithu funded the testnet wallet and checked track eligibility with ETHGlobal. |
-| Documentation and review | Codex assisted with `README.md`, `FEEDBACK.md`, the repository policies, and `deck.pdf`. Copilot reviewed `main` and the Hedera agent and contract. |
+| Documentation and review | Codex assisted with `README.md`, `FEEDBACK.md`, the repository policies, `deck.pdf`, and the workflow diagram in `assets/repayment-workflow.svg`. Copilot reviewed `main` and the Hedera agent and contract. |
 
 The public browser replay uses deterministic calculations. The separate testnet CLI used a local SmolLM2 model to choose **REPAY** or **WAIT** within the program's action and spending constraints. [ETHGlobal AI attribution guidance](https://ethglobal.com/events/agenticmarkets/info/details)
 
