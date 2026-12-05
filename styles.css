@@ -1390,7 +1390,7 @@ body:not(.home-page, .docs-page) .footer-signature a {
   border-radius: 0.65rem;
   background: var(--surface-raised);
 }
-.flow-icon img {
+.flow-icon img:not(.protocol-icon) {
   filter: var(--icon-effect);
 }
 .flow-visual {
@@ -1617,7 +1617,6 @@ body:not(.home-page, .docs-page) .footer-signature a {
 .quote-head img {
   flex: none;
   margin-top: 0.12rem;
-  filter: var(--icon-effect);
 }
 .funding-quote .source {
   margin-top: 0.2rem;
