@@ -14,6 +14,8 @@
   <a href="https://knowsta.vercel.app/deck.pdf">Project deck</a>
 </p>
 
+[![Knowsta homepage showing an ETH price chart and the loan replay entry point](assets/knowsta-homepage.png)](https://knowsta.vercel.app/)
+
 ## Why Knowsta exists
 
 A lending dashboard tells you how close your loan is to liquidation today. It leaves a harder question for the borrower to work out: if collateral prices fall, when would a repayment help, how much would it take, and what would it cost to fund?
