@@ -28,18 +28,20 @@ Knowsta is for borrowers managing a collateralized DeFi loan, especially anyone 
 4. Select **Run replay**. Optionally enable **Compare a second repayment plan**. Check the first breach, modeled payment, and lowest health factor. **Inspect a day** shows the chart values, and **Export CSV** saves the inputs and results.
 5. If a plan has a positive modeled payment, select **Get Uniswap quote**. With two quotable plans, select the plan first. The card shows the USDC target, estimated WETH input, pool fee, and Ethereum block.
 
-### Reproduce a repayment and quote
+## Verify the Uniswap integration
 
-| Input | Value |
-| --- | --- |
-| Collateral | 2 ETH |
-| Outstanding debt | $2,800 |
-| Liquidation threshold | 82% |
-| Repayment cap | $300 |
-| Price history | 30 days ending Dec 3, 2026 UTC |
-| Default trigger / target | 1.15 / 1.20 |
+1. Open the [live loan workspace](https://knowsta.vercel.app/app/). Enter **2 ETH** of collateral, **$2,800** of outstanding debt, and an **82%** liquidation threshold. Select **30 days** and set **End date (UTC)** to **December 3, 2026** under **Replay settings**.
+2. Enable **Compare a second repayment plan** and enter the two policies below. Select **Run replay** and compare the lowest health factor and first liquidation breach.
+3. Under **Quote this repayment**, select each plan and click **Get Uniswap quote**. Match the quoted USDC output to that plan's modeled repayment. Check the WETH input, pool fee, and Ethereum block shown with each quote. These values can change with pool state. The quote reads Ethereum mainnet and requires no wallet connection or signature.
 
-Set the end date under **Replay settings**. With the recorded Coinbase candles, the replay models a **$164.95** repayment on **Nov 14**. The lowest modeled health factor improves from **0.92 to 0.98**, so the loan still breaches. After the replay, the Uniswap card quotes **164.95 USDC** using current on-chain data. WETH input, pool fee, and block can change between requests.
+| Plan | Cap | Repay trigger | Target health | Modeled repayment | Lowest health | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| A | $300 | 1.15 | 1.20 | $164.95 | 0.98 | Breached |
+| B | $500 | 1.15 | 1.35 | $457.73 | 1.03 | Stayed above 1.00 |
+
+The replay estimates what would have happened on historical Coinbase prices. The Uniswap quote estimates what it would cost to buy that repayment amount in USDC when you request the quote. The flow leaves the wallet and loan untouched.
+
+[Uniswap implementation](uniswap.mjs) · [Quote UI](app.mjs#L322) · [QuoterV2 on Etherscan](https://etherscan.io/address/0x61fFE014bA17989E743c5F6cB21bF9697530B21e#code) · [Developer feedback](FEEDBACK.md)
 
 ## How it works
 
@@ -111,10 +113,19 @@ Use a version 3 [Build Output API configuration](https://vercel.com/docs/build-o
 | Scope | Evidence |
 | --- | --- |
 | Before kickoff | The [pre-kickoff commit](https://github.com/thesithunyein/knowsta/commit/1896a4d93cfd9198b47e6a8c56391f52f2514a86) already contains the historical loan replay, configurable caps, and replay controls. |
-| During the event | Added the [Uniswap funding quote](https://github.com/thesithunyein/knowsta/commit/c45da2bf0f208c8aca001dea46f7fd637d14476b), the Aave import, two-policy comparison, chart inspection, and the separate [Hedera testnet work](https://github.com/thesithunyein/knowsta/commit/15733f344e28867680accf7c87e83652f4f04d03). |
+| During the event | Added the [Uniswap funding quote](https://github.com/thesithunyein/knowsta/commit/c45da2bf0f208c8aca001dea46f7fd637d14476b), [Aave import](https://github.com/thesithunyein/knowsta/commit/816e1cbb03f91bd617c2e4f8fb70cfec8164b402), [two-policy comparison](https://github.com/thesithunyein/knowsta/commit/ab90a305c23df8a8604778ff16e82812018ab503), chart inspection, and the separate [Hedera testnet work](https://github.com/thesithunyein/knowsta/commit/15733f344e28867680accf7c87e83652f4f04d03). |
 | Project direction | Sithu Nyein set the borrower workflow and prize scope, provided the visual references and interface feedback, and handled testnet funding and track clarification. |
 
-Codex assisted with implementation, testing, and documentation. This included the replay and chart UI in `app.mjs`, `markets.mjs`, and the HTML/CSS pages, the Aave and Uniswap adapters and tests, and the Hedera agent, contract tests, and proof walkthrough. The public browser replay uses deterministic calculations. The separate testnet CLI used a local SmolLM2 model to choose **REPAY** or **WAIT** within the program's action and spending constraints. See the [ETHGlobal attribution guidance](https://ethglobal.com/events/agenticmarkets/info/details).
+Codex assisted with implementation, testing, and documentation. GitHub Copilot provided a code review. The table records where that work appears in the repository.
+
+| Area | AI involvement and files |
+| --- | --- |
+| Replay and site | Codex assisted with the replay engine, chart and form interactions, and site styling in `replay.mjs`, `app.mjs`, `markets.mjs`, the HTML pages, and `styles.css`. Sithu supplied visual references and directed revisions based on the live site. |
+| Protocol reads | Codex assisted with `aave.mjs`, `uniswap.mjs`, and their tests. Sithu chose the borrower workflow and prioritized the Uniswap quote for the Continuity entry. |
+| Hedera testnet | Codex assisted with the contract, CLI, tests, and public proof walkthrough. Sithu funded the testnet wallet and checked track eligibility with ETHGlobal. |
+| Documentation and review | Codex assisted with `README.md`, `FEEDBACK.md`, and the repository policies. Copilot reviewed `main` and the Hedera agent and contract. |
+
+The public browser replay uses deterministic calculations. The separate testnet CLI used a local SmolLM2 model to choose **REPAY** or **WAIT** within the program's action and spending constraints. [ETHGlobal AI attribution guidance](https://ethglobal.com/events/agenticmarkets/info/details)
 
 ## Project policies and license
 
